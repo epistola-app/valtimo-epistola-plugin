@@ -137,6 +137,8 @@ services:
   ved-valtimo-backend:
     profiles: ["containers"]
     image: ghcr.io/epistola-app/valtimo/demo-backend:0.1.1
+    # The pinned 0.1.1 images are amd64 only. Releases after 1.0.4 are multi-arch (amd64 + arm64):
+    # moving the pin to one of those lets this line go, and the containers run natively on a Mac.
     platform: linux/amd64
     container_name: ved-valtimo-backend
     environment:
@@ -169,6 +171,8 @@ services:
   ved-valtimo-frontend:
     profiles: ["containers"]
     image: ghcr.io/epistola-app/valtimo/demo-frontend:0.1.1
+    # The pinned 0.1.1 images are amd64 only. Releases after 1.0.4 are multi-arch (amd64 + arm64):
+    # moving the pin to one of those lets this line go, and the containers run natively on a Mac.
     platform: linux/amd64
     container_name: ved-valtimo-frontend
     command: ["nginx", "-g", "daemon off;"]

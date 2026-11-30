@@ -104,6 +104,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # arm64 is emulated: the WAR / Angular dist are built outside Docker, so the
+      # image build only runs the base image's package upgrade under QEMU.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
       - name: Build and push
@@ -112,6 +115,7 @@ jobs:
         with:
           context: test-app/backend
           push: true
+          platforms: linux/amd64,linux/arm64
           tags: |
             ${{ env.IMAGE }}:${{ needs.version.outputs.tag }}
             ${{ env.IMAGE }}:sha-${{ github.sha }}
@@ -152,6 +156,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # arm64 is emulated: the WAR / Angular dist are built outside Docker, so the
+      # image build only runs the base image's package upgrade under QEMU.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
       - name: Build and push
@@ -160,6 +167,7 @@ jobs:
         with:
           context: test-app/frontend
           push: true
+          platforms: linux/amd64,linux/arm64
           tags: |
             ${{ env.IMAGE }}:${{ needs.version.outputs.tag }}
             ${{ env.IMAGE }}:sha-${{ github.sha }}

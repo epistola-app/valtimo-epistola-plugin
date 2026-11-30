@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **The demo images run natively on ARM64** (Apple silicon, Graviton). `demo-backend` and
+  `demo-frontend` are now published for `linux/amd64` and `linux/arm64`, from both the release and
+  the test-app release workflow, so a Mac no longer runs them under x86 emulation. Images published
+  before this change are still amd64 only, which is why the compose `containers` profile keeps its
+  `platform: linux/amd64` until its pin moves to a multi-arch tag.
 - **A test that a task submission survives the letter composer** (`ComposerSubmissionTransactionE2ETest`,
   [#246](https://github.com/epistola-app/valtimo-epistola-plugin/issues/246)). It completes a task
   inside Valtimo's real transaction, once on a building block's document and once as a case worker
