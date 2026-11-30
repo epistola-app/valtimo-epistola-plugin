@@ -375,6 +375,19 @@ docker compose -f docker/docker-compose.yml --profile server up -d
 docker compose -f docker/docker-compose.yml --profile server --profile authentik up -d
 ```
 
+The `containers` profile runs the published demo images, `1.0.4` by default. Those are amd64 only,
+so on Apple silicon they run emulated and the backend takes several minutes to boot. Releases after
+1.0.4 are also published for arm64; run one natively with:
+
+```bash
+VALTIMO_DEMO_PLATFORM=linux/arm64 \
+VALTIMO_DEMO_BACKEND_IMAGE=ghcr.io/epistola-app/valtimo/demo-backend:<version> \
+VALTIMO_DEMO_FRONTEND_IMAGE=ghcr.io/epistola-app/valtimo/demo-frontend:<version> \
+docker compose -f docker/docker-compose.yml --profile server --profile containers up -d
+```
+
+The same variables take an image you built yourself.
+
 Run the test-app against the docker stack (build the plugin first so the test-app/frontend picks it up):
 
 ```bash
@@ -402,6 +415,7 @@ Both Valtimo and Epistola share the `valtimo` realm. The compose setup handles t
 - **`KC_HOSTNAME`** = `http://localhost:8081` — keeps JWT `iss` claims consistent.
 - **`KC_HOSTNAME_BACKCHANNEL_DYNAMIC`** = `true` — allows containers to reach Keycloak on the internal hostname.
 - **`EPISTOLA_AUTH_OIDC_BACKCHANNELBASEURL`** = `http://keycloak:8080` — Epistola uses this for server-to-server OIDC calls (token, JWK, userinfo).
+- **`ved-valtimo-backend-net`** (`containers` profile) — the Valtimo backend has no separate backchannel setting: it discovers its issuer and derives the Keycloak admin client's URL from it, so it must reach Keycloak at `localhost:8081` itself. This forwarder owns the backend's network namespace and forwards its `localhost:8081` to Keycloak (and `localhost:9000` to Authentik).
 
 #### Authentik OIDC mode
 
