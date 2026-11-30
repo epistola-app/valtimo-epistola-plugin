@@ -69,6 +69,19 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HOSTNAME: http://localhost:8081
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    healthcheck:
+      # The image has no curl; bash's /dev/tcp asks the management port whether the realm is served.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/localhost/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
     ports:
       - "8081:8080"
     volumes:
@@ -133,25 +146,56 @@ services:
         condition: service_started
 
   # === Containers profile: run actual container images to reproduce K8s behavior ===
+  #
+  # Images 1.0.4 and earlier are amd64 only, hence the platform default. Later releases are
+  # also published for arm64: point the image at one of those and set VALTIMO_DEMO_PLATFORM=linux/arm64
+  # (or the image you built yourself) to run natively on Apple silicon.
+
+  # Owns the backend's network namespace, so the backend can reach Keycloak (and Authentik) at the
+  # same address the browser does. The browser gets its tokens from localhost:8081, so their issuer
+  # is http://localhost:8081/realms/valtimo (KC_HOSTNAME), and Valtimo insists on that issuer: it
+  # discovers it, and derives the Keycloak admin client's URL and realm from it. Inside a container
+  # localhost is the container itself, so these forward its localhost:8081 and :9000 to the real
+  # servers. The backend joins this namespace rather than the other way round, so the forward is
+  # there before the backend starts; the network aliases on it are therefore the backend's.
+  ved-valtimo-backend-net:
+    profiles: ["containers"]
+    image: alpine/socat:1.8.1.3
+    container_name: ved-valtimo-backend-net
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        socat TCP-LISTEN:8081,fork,reuseaddr TCP:ved-keycloak:8080 &
+        socat TCP-LISTEN:9000,fork,reuseaddr TCP:ved-authentik-server:9000 &
+        wait
+    networks:
+      default:
+        # What nginx proxies to, in the image's own config and in ./containers/default.conf alike.
+        aliases: [valtimo-backend, ved-valtimo-backend]
 
   ved-valtimo-backend:
     profiles: ["containers"]
-    image: ghcr.io/epistola-app/valtimo/demo-backend:0.1.1
-    platform: linux/amd64
+    image: ${VALTIMO_DEMO_BACKEND_IMAGE:-ghcr.io/epistola-app/valtimo/demo-backend:1.0.4}
+    platform: ${VALTIMO_DEMO_PLATFORM:-linux/amd64}
     container_name: ved-valtimo-backend
+    network_mode: "service:ved-valtimo-backend-net"
+    # The backend discovers its issuer once, at startup, and exits when the provider is not serving
+    # yet. Keycloak is waited for below; Authentik cannot be (it only runs in its own profile), so
+    # the backend retries until its issuer answers.
+    restart: on-failure
     environment:
       SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-demo,dev}"
       SPRING_DATASOURCE_URL: jdbc:postgresql://ved-postgres:5432/valtimo
       SPRING_DATASOURCE_USERNAME: epistola
       SPRING_DATASOURCE_PASSWORD: epistola
-      OIDC_ISSUER_URI: "${OIDC_ISSUER_URI:-http://ved-keycloak:8080/realms/valtimo}"
+      OIDC_ISSUER_URI: "${OIDC_ISSUER_URI:-http://localhost:8081/realms/valtimo}"
       OIDC_JWKS_URI: "${OIDC_JWKS_URI:-http://ved-keycloak:8080/realms/valtimo/protocol/openid-connect/certs}"
       OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-valtimo-console}"
       OIDC_BACKEND_CLIENT_ID: "${OIDC_BACKEND_CLIENT_ID:-valtimo-backend}"
       OIDC_BACKEND_CLIENT_SECRET: "${OIDC_BACKEND_CLIENT_SECRET:-6ef6ca16-6b86-482a-a3d9-0561704c1db9}"
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: "${OIDC_JWKS_URI:-http://ved-keycloak:8080/realms/valtimo/protocol/openid-connect/certs}"
-      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAKJWT_ISSUERURI: "${OIDC_ISSUER_URI:-http://ved-keycloak:8080/realms/valtimo}"
-      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAKAPI_ISSUERURI: "${OIDC_ISSUER_URI:-http://ved-keycloak:8080/realms/valtimo}"
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAKJWT_ISSUERURI: "${OIDC_ISSUER_URI:-http://localhost:8081/realms/valtimo}"
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAKAPI_ISSUERURI: "${OIDC_ISSUER_URI:-http://localhost:8081/realms/valtimo}"
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KEYCLOAKJWT_CLIENTID: "${OIDC_CLIENT_ID:-valtimo-console}"
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KEYCLOAKAPI_CLIENTID: "${OIDC_BACKEND_CLIENT_ID:-valtimo-backend}"
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KEYCLOAKAPI_CLIENTSECRET: "${OIDC_BACKEND_CLIENT_SECRET:-6ef6ca16-6b86-482a-a3d9-0561704c1db9}"
@@ -161,15 +205,18 @@ services:
       OPERATON_BPM_ADMINUSER_PASSWORD: admin
       EPISTOLA_BASE_URL: "http://ved-epistola-server:4000/api"
     depends_on:
+      ved-valtimo-backend-net:
+        condition: service_started
       ved-postgres:
         condition: service_healthy
+      # Healthy, not started: the backend discovers the issuer once, at startup, and does not retry.
       ved-keycloak:
-        condition: service_started
+        condition: service_healthy
 
   ved-valtimo-frontend:
     profiles: ["containers"]
-    image: ghcr.io/epistola-app/valtimo/demo-frontend:0.1.1
-    platform: linux/amd64
+    image: ${VALTIMO_DEMO_FRONTEND_IMAGE:-ghcr.io/epistola-app/valtimo/demo-frontend:1.0.4}
+    platform: ${VALTIMO_DEMO_PLATFORM:-linux/amd64}
     container_name: ved-valtimo-frontend
     command: ["nginx", "-g", "daemon off;"]
     ports:

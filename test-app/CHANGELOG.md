@@ -11,6 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **The demo images run natively on ARM64** (Apple silicon, Graviton). `demo-backend` and
+  `demo-frontend` are now published for `linux/amd64` and `linux/arm64`, from both the release and
+  the test-app release workflow, so a Mac no longer runs them under x86 emulation (the backend
+  boots in about 30 seconds natively, against over five minutes emulated). Images published before
+  this change are amd64 only, so the compose `containers` profile still defaults to
+  `linux/amd64`; `VALTIMO_DEMO_PLATFORM`, `VALTIMO_DEMO_BACKEND_IMAGE` and
+  `VALTIMO_DEMO_FRONTEND_IMAGE` point it at a multi-arch release or an image built locally.
 - **A test that a task submission survives the letter composer** (`ComposerSubmissionTransactionE2ETest`,
   [#246](https://github.com/epistola-app/valtimo-epistola-plugin/issues/246)). It completes a task
   inside Valtimo's real transaction, once on a building block's document and once as a case worker
@@ -83,6 +90,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **The compose `containers` profile starts again.** It pinned the 0.1.1 images, which predate
+  contract 2.0 and cannot talk to the Suite 2.0.0 of the `server` profile; it now runs 1.0.4. Three
+  faults kept it from starting at all, whatever the image:
+  - nginx proxies to `valtimo-backend`, in the image's own configuration and in
+    `docker/containers/default.conf`, but the compose service is `ved-valtimo-backend`, so the
+    frontend exited at startup. The backend now answers to that name as well; the nginx
+    configurations, the image and the Helm chart are unchanged.
+  - The backend asked Keycloak for its issuer at `ved-keycloak:8080`, but Keycloak names itself
+    `localhost:8081` (the address the browser's tokens carry), so the backend refused to start. A
+    small forwarder (`ved-valtimo-backend-net`) makes `localhost:8081`, and Authentik's
+    `localhost:9000`, reach the real servers from inside the backend, which now uses the same issuer
+    as the browser. The Authentik variant had the same fault and is fixed by the same forward.
+  - The backend started as soon as the Keycloak container did, before Keycloak served the realm.
+    Keycloak now has a health check that the backend waits for, and the backend restarts on failure,
+    which covers Authentik too.
 - **No more 403 toasts for trainees on Admin → Dossiers.** The case-type overview reads the
   case-definition groups, and a case type's page reads its document definition. Both were still
   ROLE_ADMIN-only, so every trainee who opened them saw an error. Trainees may now read both
