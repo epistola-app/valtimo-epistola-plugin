@@ -14,6 +14,7 @@ import com.ritense.valtimo.Application
 import com.ritense.valtimo.epistola.training.EpistolaTenantCredentials
 import com.ritense.valtimo.epistola.training.EpistolaTenantProvisioner
 import com.ritense.valtimo.epistola.training.TraineeKeys
+import com.ritense.valtimo.epistola.training.TrainingProperties
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -53,6 +54,9 @@ import java.time.Instant
 import java.util.UUID
 
 private const val SHARED_CASE = "form-flow-demo"
+
+/** The process of the case type the facility clones into every dossier (its process key is the case key). */
+private val DOSSIER_PROCESS = TrainingProperties().templateCaseDefinitionKey
 
 /**
  * Drives the trainee scoping over real HTTP — MockMvc against the full filter chain, with the
@@ -190,7 +194,7 @@ class TraineeScopingE2ETest {
         // The same endpoint on another trainee's dossier stays refused.
         status(get("/api/v1/case-definition?active=true"), alice)
         val aliceKey = TraineeKeys.caseDefinitionKey(alice.identity)
-        val aliceDossierLink = processLinkOf(processDefinitionId(SHARED_CASE, "CD:$aliceKey:1.0.0"), null)
+        val aliceDossierLink = processLinkOf(processDefinitionId(DOSSIER_PROCESS, "CD:$aliceKey:1.0.0"), null)
         assertThat(
             status(postJson("/api/v1/process-link/$aliceDossierLink/form/submission?documentDefinitionName=$aliceKey", "{}"), bob),
         ).isEqualTo(403)
@@ -237,7 +241,7 @@ class TraineeScopingE2ETest {
         val ownProcessDefinition =
             repositoryService
                 .createProcessDefinitionQuery()
-                .processDefinitionKey(SHARED_CASE)
+                .processDefinitionKey(DOSSIER_PROCESS)
                 .versionTag("CD:$ownKey:1.0.0")
                 .singleResult()
                 .id

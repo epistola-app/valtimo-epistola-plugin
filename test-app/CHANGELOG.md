@@ -11,6 +11,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **The GZAC course's training case type**, `training-omgevingsvergunning` ("Omgevingsvergunning
+  (training)"), and the training facility clones it for every trainee instead of `form-flow-demo`.
+  The website's GZAC lessons and the trainer's demos were written for a case type with the decision
+  letter's fields and a step "Besluit versturen", which no case type had; trainees could not do
+  lessons 2 to 5. It has the case fields `aanvrager.naam`, `aanvrager.adres`, `besluitdatum`,
+  `besluit` (free text) and `voorwaarden`, a "Besluit versturen" step without a process link for
+  the learner to link, a wait step, and routes for a letter that succeeds (download, store on the
+  case, "Brief bekijken") and one Epistola refuses ("Brief controleren", then ask again).
+  `TrainingCaseTypeTest` pins what the lessons rely on. Verified on a local stack: generate, wait,
+  store, review; a refused `misschien` with Epistola's reason; the correction asks again; and the
+  case type exported and imported under another key with its plugin configuration remapped.
+
 - **The demo images run natively on ARM64** (Apple silicon, Graviton). `demo-backend` and
   `demo-frontend` are now published for `linux/amd64` and `linux/arm64`, from both the release and
   the test-app release workflow, so a Mac no longer runs them under x86 emulation (the backend
@@ -89,6 +101,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Forgejo (the GitHub copy is archived), and the demo is pinned there by hand.
 
 ### Fixed
+
+- **A stored letter is related to the right case type.** `storeGeneratedLetter` took the case type
+  from the process key up to its first dash. That named `training` for
+  `training-omgevingsvergunning`, and the original case type for a case type imported under a key
+  of its own (the process keeps its key). It now reads the case document's own definition, and
+  keeps the old convention as the fallback; an explicit `documentDefinitionName` still wins.
 
 - **The compose `containers` profile starts again.** It pinned the 0.1.1 images, which predate
   contract 2.0 and cannot talk to the Suite 2.0.0 of the `server` profile; it now runs 1.0.4. Three
@@ -320,3 +338,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Test application for development
+
+### Fixed

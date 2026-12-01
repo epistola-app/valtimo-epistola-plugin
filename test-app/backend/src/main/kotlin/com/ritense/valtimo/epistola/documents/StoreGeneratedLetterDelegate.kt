@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 package com.ritense.valtimo.epistola.documents
 
+import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
+import com.ritense.document.service.DocumentService
 import com.ritense.resource.service.ResourceService
 import com.ritense.resource.service.TemporaryResourceStorageService
 import com.ritense.resource.service.request.RawFileUploadRequest
@@ -47,6 +49,7 @@ class StoreGeneratedLetterDelegate(
     private val temporaryResourceStorageService: TemporaryResourceStorageService,
     private val resourceService: ResourceService,
     private val applicationEventPublisher: ApplicationEventPublisher,
+    private val documentService: DocumentService,
 ) : JavaDelegate {
     override fun execute(execution: DelegateExecution) {
         val resourceIdVariable =
@@ -80,13 +83,13 @@ class StoreGeneratedLetterDelegate(
             )
 
         // What makes it show up on the case: Valtimo's own listener turns this into a related file
-        // on the case document. The document definition name is read back off the process, so this
-        // delegate works for any demo case that uses it.
+        // on the case document. The document definition name is read off the case document itself,
+        // so this delegate works for any demo case that uses it, a trainee's cloned dossier too.
         applicationEventPublisher.publishEvent(
             DocumentRelatedFileSubmittedEvent(
                 caseDocumentId,
                 stored.id(),
-                execution.getVariable("documentDefinitionName") as? String ?: documentDefinitionNameOf(execution),
+                execution.getVariable("documentDefinitionName") as? String ?: documentDefinitionNameOf(caseDocumentId, execution),
             ),
         )
 
@@ -96,13 +99,19 @@ class StoreGeneratedLetterDelegate(
     }
 
     /**
-     * The case type, taken from the process definition key by convention in this demo
-     * (`correspondentie-...` belongs to `correspondentie`). Passing `documentDefinitionName` as an
-     * input parameter overrides it where that does not hold.
+     * The case type: the definition of the case document itself. That holds for every case,
+     * including a trainee's cloned dossier (`t…`) and keys with a dash (`training-omgevingsvergunning`),
+     * where the old convention, the process key up to its first dash, named the wrong case type.
+     * The convention stays as the fallback for a document that cannot be read.
      */
-    private fun documentDefinitionNameOf(execution: DelegateExecution): String =
-        execution.processEngineServices.repositoryService
-            .getProcessDefinition(execution.processDefinitionId)
-            .key
-            .substringBefore('-')
+    private fun documentDefinitionNameOf(
+        caseDocumentId: UUID,
+        execution: DelegateExecution,
+    ): String =
+        runCatching { runWithoutAuthorization { documentService.get(caseDocumentId.toString()).definitionId().name() } }
+            .getOrNull()
+            ?: execution.processEngineServices.repositoryService
+                .getProcessDefinition(execution.processDefinitionId)
+                .key
+                .substringBefore('-')
 }

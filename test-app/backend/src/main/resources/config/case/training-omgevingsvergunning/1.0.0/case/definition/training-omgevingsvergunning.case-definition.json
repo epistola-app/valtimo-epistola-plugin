@@ -1,0 +1,7 @@
+{
+  "key": "training-omgevingsvergunning",
+  "name": "Omgevingsvergunning (training)",
+  "versionTag": "1.0.0",
+  "canHaveAssignee": true,
+  "autoAssignTasks": true
+}
