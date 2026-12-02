@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-02
+
 ### Changed
 
 - **Built and tested against Valtimo 13.56.0** (was 13.55.1), backend and frontend. Nothing in
