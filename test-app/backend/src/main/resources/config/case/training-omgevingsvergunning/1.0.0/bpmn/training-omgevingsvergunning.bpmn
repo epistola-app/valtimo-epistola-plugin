@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  id="Definitions_training-omgevingsvergunning"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Camunda Modeler" exporterVersion="5.23.0">
+
+  <bpmn:message id="Message_EpistolaDocumentGenerated" name="EpistolaDocumentGenerated" />
+
+  <bpmn:process id="training-omgevingsvergunning" name="Omgevingsvergunning (training)" isExecutable="true">
+    <bpmn:documentation>The GZAC course's training case (website docs/training-epistola-users.md). "Besluit versturen" ships WITHOUT a process link: the learner adds the Epistola Generate document action (lesson 3), with the result process variable `besluitbrief`. The wait step, the success route (download, store on the case, show the letter) and the failure route (correct the case, ask again) are ready.</bpmn:documentation>
+
+    <bpmn:startEvent id="startEvent" name="Aanvraag ontvangen">
+      <bpmn:outgoing>Flow_to_send</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <!-- The learner links this step to Epistola. Without a link it does nothing and the process waits below. -->
+    <bpmn:serviceTask id="besluit-versturen" camunda:asyncBefore="true" name="Besluit versturen" camunda:expression="${null}">
+      <bpmn:incoming>Flow_to_send</bpmn:incoming>
+      <bpmn:incoming>Flow_checked_to_send</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_wait</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:intermediateCatchEvent id="wacht-op-brief" name="Wacht op de brief" camunda:asyncAfter="true">
+      <bpmn:incoming>Flow_to_wait</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_check</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageDef_wait" messageRef="Message_EpistolaDocumentGenerated" />
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:exclusiveGateway id="brief-gelukt" name="Brief gelukt?">
+      <bpmn:incoming>Flow_to_check</bpmn:incoming>
+      <bpmn:outgoing>Flow_ok</bpmn:outgoing>
+      <bpmn:outgoing>Flow_failed</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:serviceTask id="haal-brief-op" name="Haal de brief op" camunda:expression="${null}">
+      <bpmn:incoming>Flow_ok</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_store</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="bewaar-brief" name="Bewaar de brief bij de zaak" camunda:delegateExpression="${storeGeneratedLetter}">
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="resourceIdVariable">besluitbriefResourceId</camunda:inputParameter>
+          <camunda:inputParameter name="fileName">besluit.pdf</camunda:inputParameter>
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_to_store</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_view</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:userTask id="brief-bekijken" name="Brief bekijken">
+      <bpmn:incoming>Flow_to_view</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_end</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:endEvent id="end-success" name="Besluit verstuurd">
+      <bpmn:incoming>Flow_to_end</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- The letter was refused: show Epistola's reason, let the case worker correct the case, and ask again. -->
+    <bpmn:userTask id="brief-controleren" name="Brief controleren">
+      <bpmn:incoming>Flow_failed</bpmn:incoming>
+      <bpmn:outgoing>Flow_checked_to_send</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:sequenceFlow id="Flow_to_send" sourceRef="startEvent" targetRef="besluit-versturen" />
+    <bpmn:sequenceFlow id="Flow_to_wait" sourceRef="besluit-versturen" targetRef="wacht-op-brief" />
+    <bpmn:sequenceFlow id="Flow_to_check" sourceRef="wacht-op-brief" targetRef="brief-gelukt" />
+    <bpmn:sequenceFlow id="Flow_ok" name="Ja" sourceRef="brief-gelukt" targetRef="haal-brief-op">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${besluitbrief.status == 'COMPLETED'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_failed" name="Nee" sourceRef="brief-gelukt" targetRef="brief-controleren">
+      <bpmn:extensionElements>
+        <camunda:executionListener event="take" expression="${execution.setVariable('generationError', besluitbrief.errorMessage)}" />
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${besluitbrief.status != 'COMPLETED'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_checked_to_send" sourceRef="brief-controleren" targetRef="besluit-versturen" />
+    <bpmn:sequenceFlow id="Flow_to_store" sourceRef="haal-brief-op" targetRef="bewaar-brief" />
+    <bpmn:sequenceFlow id="Flow_to_view" sourceRef="bewaar-brief" targetRef="brief-bekijken" />
+    <bpmn:sequenceFlow id="Flow_to_end" sourceRef="brief-bekijken" targetRef="end-success" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="training-omgevingsvergunning">
+      <bpmndi:BPMNShape id="startEvent_di" bpmnElement="startEvent"><dc:Bounds x="152" y="159" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="besluit-versturen_di" bpmnElement="besluit-versturen"><dc:Bounds x="250" y="137" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="wacht-op-brief_di" bpmnElement="wacht-op-brief"><dc:Bounds x="412" y="159" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="brief-gelukt_di" bpmnElement="brief-gelukt" isMarkerVisible="true"><dc:Bounds x="505" y="152" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="haal-brief-op_di" bpmnElement="haal-brief-op"><dc:Bounds x="620" y="137" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="bewaar-brief_di" bpmnElement="bewaar-brief"><dc:Bounds x="780" y="137" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="brief-bekijken_di" bpmnElement="brief-bekijken"><dc:Bounds x="940" y="137" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end-success_di" bpmnElement="end-success"><dc:Bounds x="1102" y="159" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="brief-controleren_di" bpmnElement="brief-controleren"><dc:Bounds x="380" y="290" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_to_send_di" bpmnElement="Flow_to_send"><di:waypoint x="188" y="177" /><di:waypoint x="250" y="177" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_wait_di" bpmnElement="Flow_to_wait"><di:waypoint x="350" y="177" /><di:waypoint x="412" y="177" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_check_di" bpmnElement="Flow_to_check"><di:waypoint x="448" y="177" /><di:waypoint x="505" y="177" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ok_di" bpmnElement="Flow_ok"><di:waypoint x="555" y="177" /><di:waypoint x="620" y="177" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_failed_di" bpmnElement="Flow_failed"><di:waypoint x="530" y="202" /><di:waypoint x="530" y="330" /><di:waypoint x="480" y="330" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_checked_to_send_di" bpmnElement="Flow_checked_to_send"><di:waypoint x="380" y="330" /><di:waypoint x="300" y="330" /><di:waypoint x="300" y="217" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_store_di" bpmnElement="Flow_to_store"><di:waypoint x="720" y="177" /><di:waypoint x="780" y="177" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_view_di" bpmnElement="Flow_to_view"><di:waypoint x="880" y="177" /><di:waypoint x="940" y="177" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_end_di" bpmnElement="Flow_to_end"><di:waypoint x="1040" y="177" /><di:waypoint x="1102" y="177" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

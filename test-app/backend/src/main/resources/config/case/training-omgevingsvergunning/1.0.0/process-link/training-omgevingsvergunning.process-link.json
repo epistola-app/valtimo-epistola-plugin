@@ -1,0 +1,32 @@
+[
+  {
+    "activityId": "startEvent",
+    "activityType": "bpmn:StartEvent:start",
+    "processLinkType": "form",
+    "formDefinitionName": "training-omgevingsvergunning-start"
+  },
+  {
+    "activityId": "haal-brief-op",
+    "activityType": "bpmn:ServiceTask:start",
+    "processLinkType": "plugin",
+    "pluginConfigurationId": "e6525773-1863-4e92-92a1-9ed79508a819",
+    "pluginActionDefinitionKey": "epistola-download-document",
+    "actionProperties": {
+      "documentVariable": "besluitbrief",
+      "storageTarget": "TEMPORARY_RESOURCE",
+      "resourceIdVariable": "besluitbriefResourceId"
+    }
+  },
+  {
+    "activityId": "brief-bekijken",
+    "activityType": "bpmn:UserTask:create",
+    "processLinkType": "form",
+    "formDefinitionName": "training-omgevingsvergunning-brief-bekijken"
+  },
+  {
+    "activityId": "brief-controleren",
+    "activityType": "bpmn:UserTask:create",
+    "processLinkType": "form",
+    "formDefinitionName": "training-omgevingsvergunning-brief-controleren"
+  }
+]

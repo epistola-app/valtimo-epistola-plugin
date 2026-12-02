@@ -1,0 +1,101 @@
+{
+  "display": "form",
+  "components": [
+    {
+      "type": "htmlelement",
+      "key": "uitleg",
+      "input": false,
+      "tag": "p",
+      "content": "Epistola kon de brief niet maken: de gegevens passen niet bij het datacontract van de brief. Corrigeer de zaak hieronder en rond de taak af. Het proces vraagt de brief dan opnieuw aan."
+    },
+    {
+      "type": "textarea",
+      "key": "pv:generationError",
+      "label": "Wat Epistola weigerde",
+      "input": true,
+      "disabled": true,
+      "autoExpand": true,
+      "rows": 2
+    },
+    {
+      "key": "aanvrager",
+      "type": "fieldset",
+      "label": "Aanvrager",
+      "components": [
+        {
+          "key": "aanvrager.naam",
+          "type": "textfield",
+          "input": true,
+          "label": "Naam",
+          "defaultValue": "",
+          "validate": {
+            "required": true
+          }
+        },
+        {
+          "key": "aanvrager.adres",
+          "type": "textfield",
+          "input": true,
+          "label": "Adres",
+          "defaultValue": "",
+          "validate": {
+            "required": true
+          }
+        }
+      ]
+    },
+    {
+      "key": "besluit-fieldset",
+      "type": "fieldset",
+      "label": "Besluit",
+      "components": [
+        {
+          "key": "besluitdatum",
+          "type": "datetime",
+          "input": true,
+          "label": "Besluitdatum",
+          "format": "yyyy-MM-dd",
+          "enableTime": false,
+          "validate": {
+            "required": true
+          },
+          "widget": {
+            "type": "calendar",
+            "enableTime": false,
+            "format": "yyyy-MM-dd"
+          }
+        },
+        {
+          "key": "besluit",
+          "type": "textfield",
+          "input": true,
+          "label": "Besluit (verleend of geweigerd)",
+          "defaultValue": "",
+          "validate": {
+            "required": true
+          },
+          "description": "Vul iets anders in, zoals misschien, om te zien wat er gebeurt als de brief niet gemaakt kan worden."
+        },
+        {
+          "key": "voorwaarden",
+          "type": "textfield",
+          "input": true,
+          "label": "Voorwaarden",
+          "multiple": true,
+          "defaultValue": [],
+          "validate": {
+            "required": false
+          }
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "key": "submit",
+      "label": "Opnieuw aanvragen",
+      "input": true,
+      "action": "submit",
+      "disableOnInvalid": true
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "display": "form",
+  "components": [
+    {
+      "key": "uitleg",
+      "type": "htmlelement",
+      "input": false,
+      "tag": "p",
+      "content": "Een aanvraag voor een omgevingsvergunning en het besluit erop. Na het starten maakt de stap Besluit versturen de brief, zodra die stap een proceskoppeling met Epistola heeft."
+    },
+    {
+      "key": "aanvrager",
+      "type": "fieldset",
+      "label": "Aanvrager",
+      "components": [
+        {
+          "key": "aanvrager.naam",
+          "type": "textfield",
+          "input": true,
+          "label": "Naam",
+          "defaultValue": "J. de Vries",
+          "validate": {
+            "required": true
+          }
+        },
+        {
+          "key": "aanvrager.adres",
+          "type": "textfield",
+          "input": true,
+          "label": "Adres",
+          "defaultValue": "Kerkstraat 12, 1234 AB Dorp",
+          "validate": {
+            "required": true
+          }
+        }
+      ]
+    },
+    {
+      "key": "besluit-fieldset",
+      "type": "fieldset",
+      "label": "Besluit",
+      "components": [
+        {
+          "key": "besluitdatum",
+          "type": "datetime",
+          "input": true,
+          "label": "Besluitdatum",
+          "format": "yyyy-MM-dd",
+          "enableTime": false,
+          "validate": {
+            "required": true
+          },
+          "widget": {
+            "type": "calendar",
+            "enableTime": false,
+            "format": "yyyy-MM-dd"
+          }
+        },
+        {
+          "key": "besluit",
+          "type": "textfield",
+          "input": true,
+          "label": "Besluit (verleend of geweigerd)",
+          "defaultValue": "verleend",
+          "validate": {
+            "required": true
+          },
+          "description": "Vul iets anders in, zoals misschien, om te zien wat er gebeurt als de brief niet gemaakt kan worden."
+        },
+        {
+          "key": "voorwaarden",
+          "type": "textfield",
+          "input": true,
+          "label": "Voorwaarden",
+          "multiple": true,
+          "defaultValue": [],
+          "validate": {
+            "required": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "submit",
+      "type": "button",
+      "input": true,
+      "label": "Start",
+      "action": "submit",
+      "theme": "primary",
+      "disableOnInvalid": true
+    }
+  ]
+}

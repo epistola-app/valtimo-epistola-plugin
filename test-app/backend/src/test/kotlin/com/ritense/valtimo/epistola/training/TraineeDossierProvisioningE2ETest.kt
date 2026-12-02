@@ -34,7 +34,7 @@ import java.time.Duration
  * Boots the real test-app (with the `training` profile active) against Testcontainers
  * Postgres + Keycloak and drives [TraineeDossierProvisioningService] directly — proving the
  * export/import/rename/finalize sequence (see [TraineeDossierProvisioner]) actually produces a
- * working, isolated clone of `form-flow-demo`, not just that it compiles against Valtimo's API
+ * working, isolated clone of the training case type, not just that it compiles against Valtimo's API
  * surface.
  *
  * [EpistolaService] is mocked (same reason as [FormFlowTransitionE2ETest]) — this test is about

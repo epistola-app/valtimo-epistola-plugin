@@ -12,8 +12,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties
  */
 @ConfigurationProperties(prefix = "epistola.training")
 data class TrainingProperties(
-    /** Case-/document-definition key of the case cloned into every trainee's dossier. */
-    val templateCaseDefinitionKey: String = "form-flow-demo",
+    /**
+     * Case-/document-definition key of the case cloned into every trainee's dossier: the GZAC
+     * course's training case type, with the fields and the "Besluit versturen" step its lessons use.
+     */
+    val templateCaseDefinitionKey: String = "training-omgevingsvergunning",
     val templateCaseDefinitionVersionTag: String = "1.0.0",
     /**
      * epistola-suite's demo-profile all-tenant-superuser credential (`epistola.demo.shared-secret`

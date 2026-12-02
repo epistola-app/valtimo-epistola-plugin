@@ -1,0 +1,35 @@
+{
+  "$id": "training-omgevingsvergunning.schema",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Omgevingsvergunning (training)",
+  "description": "Een aanvraag voor een omgevingsvergunning en het besluit erop. De velden zijn het datacontract van de brief Case Decision Letter (catalogus Case letter).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "aanvrager": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "naam": {
+          "type": "string"
+        },
+        "adres": {
+          "type": "string"
+        }
+      }
+    },
+    "besluitdatum": {
+      "type": "string",
+      "format": "date"
+    },
+    "besluit": {
+      "type": "string"
+    },
+    "voorwaarden": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
