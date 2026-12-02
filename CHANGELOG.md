@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Built and tested against Valtimo 13.56.0** (was 13.55.1), backend and frontend. Nothing in
+  13.55.2 or 13.56.0 touches what the plugin uses: no plugin-SDK, process-link, PBAC, task,
+  Form.io or form-flow change, and the same Spring Boot, Angular, Carbon and Form.io versions.
+  13.56's contracts between plugins are for external plugins only. Since 13.56 Valtimo refuses to
+  delete a form that a process link uses, and to make a case definition final, export it or
+  create a draft while a process link points at a missing form. The supported range stays
+  `>=13.21.0, <14`.
+
 ## [1.0.4] - 2026-11-25
 
 ### Fixed

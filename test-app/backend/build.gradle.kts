@@ -41,7 +41,7 @@ plugins {
 extra["kotlin.version"] = libs.versions.kotlin.get()
 
 // Security patch floors for the demo image. The same Boot BOM also wins over Valtimo's own BOM:
-// Valtimo 13.55.1 pins Tomcat 10.1.60 and commons-lang3 3.20.0, and the image shipped Boot 3.5.16's
+// Valtimo 13.56.0 pins Tomcat 10.1.60 and commons-lang3 3.20.0, and the image shipped Boot 3.5.16's
 // 10.1.55 and 3.17.0. Each override stays on the line Boot 3.5 already uses (a patch, or a minor
 // where the line has no fixed patch), so this is a security floor, not an upgrade of the platform.
 // Revisit, and drop what Boot or Valtimo has caught up with, on every Valtimo bump.
