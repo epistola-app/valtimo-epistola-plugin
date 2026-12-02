@@ -80,7 +80,9 @@ authenticated request, only running the expensive path below on a miss:
    created later never gets that startup run. The import is best effort: a failure is logged and
    provisioning continues. The configuration is `templateSyncEnabled`, so every restart re-syncs
    the trainee's tenant as well.
-3. Export the `form-flow-demo` case-definition template and re-import it under the trainee's key
+3. Export the template case definition (`epistola.training.template-case-definition-key`, by default
+   `training-omgevingsvergunning`, see [The training case type](#the-training-case-type)) and
+   re-import it under the trainee's key
    via Valtimo's own `ExportService`/`ImportService` — `keyOverride`, `nameOverride`, and
    `pluginConfigurationMappings` (remapping the template's plugin-configuration id to the
    trainee's own). Not bespoke duplication code.
@@ -95,7 +97,7 @@ ownership-table check plus `ImportService`'s own skip-list (`findAllByFinalTrue(
 attempt for an already-provisioned trainee a no-op.
 
 **One BPMN wrinkle worth knowing**: `OperatonProcessDefinitionImporter` does not rewrite the
-process key — `"form-flow-demo"` stays literal on every clone. Valtimo instead disambiguates
+process key — the template's (`"training-omgevingsvergunning"`) stays literal on every clone. Valtimo instead disambiguates
 process definitions by `(key, versionTag = "CD:" + caseDefinitionId)`, which is exactly what
 process-link/process-document-link lookups already key off. This is a real Valtimo mechanism, not
 a gap — but it does mean a bare process-definition **key** is ambiguous across every trainee's
@@ -160,6 +162,26 @@ What a trainee may do then comes from two places:
 `${currentUserEmail}` and `JsonSchemaDocument.createdBy` resolve to the same value in the
 `authentik` profile: both come from the token's `email` claim (principal name, and
 `OidcUserManagementService.getCurrentUser().email`). `TraineeScopingE2ETest` asserts this.
+
+### The training case type
+
+`training-omgevingsvergunning` ("Omgevingsvergunning (training)") is what the facility clones for
+every trainee, and what the website's GZAC course (`gzac-02` to `gzac-05`) and the trainer's demos
+are written against (website `docs/training-epistola-users.md`). It has:
+
+- **case fields** that are the decision letter's data contract: `aanvrager.naam`,
+  `aanvrager.adres`, `besluitdatum`, `besluit` and `voorwaarden` (a list of text). `besluit` is free
+  text on purpose: the last lesson enters `misschien`, which only the letter's data contract
+  refuses;
+- **a service task "Besluit versturen" without a process link**: the learner adds the Generate
+  document action, with the result process variable `besluitbrief`;
+- **a wait step** (`EpistolaDocumentGenerated`), then a success route (download the letter, store it
+  on the case with `storeGeneratedLetter`, show it in "Brief bekijken") and a failure route
+  ("Brief controleren" shows Epistola's reason; completing it asks for the letter again).
+
+`TrainingCaseTypeTest` pins these parts. A trainer who is an admin (an employee, so no dossier of
+their own) does not change this template: they export it, or take the trainer kit's ZIPs, and import
+it under a key of their own, mapping its plugin configuration to their own in the import dialog.
 
 ### Shared case types
 

@@ -1,0 +1,43 @@
+{
+  "display": "form",
+  "components": [
+    {
+      "type": "epistola-document",
+      "key": "document",
+      "input": false,
+      "label": "Besluitbrief",
+      "display": "both",
+      "documentVariable": "besluitbrief",
+      "tenantIdVariable": "epistolaTenantId",
+      "filename": "besluit.pdf",
+      "components": [
+        {
+          "type": "hidden",
+          "key": "epistolaTaskId",
+          "input": true,
+          "label": "Epistola Task Id",
+          "persistent": false,
+          "properties": {
+            "sourceKey": "epistola:taskId"
+          }
+        }
+      ]
+    },
+    {
+      "key": "info",
+      "type": "htmlelement",
+      "input": false,
+      "label": "",
+      "tag": "div",
+      "content": "<p>De brief staat ook bij de documenten van de zaak. Rond de taak af om de zaak te sluiten.</p>"
+    },
+    {
+      "key": "submit",
+      "type": "button",
+      "input": true,
+      "label": "Afronden",
+      "action": "submit",
+      "theme": "primary"
+    }
+  ]
+}
