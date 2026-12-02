@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **commonmark 0.33.0** (was 0.32.0), which reads a case's markdown rich text: a numeric character
   reference to an unpaired surrogate now becomes U+FFFD. Its output is still checked against
   Epistola's own rich-text schemas.
+- **jsonata-java 0.9.11** (was 0.9.10), the engine that evaluates data mappings: JSON `null`s from
+  indexing into an array and from `$map` are kept rather than dropped, and evaluation is capped in
+  time and memory. **Warning:** it now traces each evaluation at debug level, **values included**,
+  so with `DEBUG` on the root logger or on `com.dashjoin` the log carries case data such as names
+  and BSNs. Debug logging is normally off; where it is on, set `logging.level.com.dashjoin=INFO`.
+  See [Debug logging](docs/data-mapping.md#debug-logging).
 
 ### Security
 

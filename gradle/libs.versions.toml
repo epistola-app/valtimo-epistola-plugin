@@ -3,10 +3,11 @@
 valtimo = "13.56.0.RELEASE"
 epistola-client = "2.0.0"
 lombok = "1.18.48"
-# Hold at 0.9.10: 0.9.11 traces evaluation through java.util.logging at FINE, values included
-# ("variable name=data val={…}"), and Spring Boot's JUL bridge turns a root DEBUG into exactly that:
-# case data in the log. Move only together with something that keeps com.dashjoin.jsonata quiet.
-jsonata = "0.9.10"
+# From 0.9.11 jsonata-java traces evaluation through java.util.logging at FINE, values included
+# ("variable name=data val={…}"), and Spring Boot's JUL bridge turns DEBUG on the root or on
+# com.dashjoin into case data in the log. Accepted: debug logging is normally off, and the warning
+# is in docs/data-mapping.md ("Debug logging") and the changelog.
+jsonata = "0.9.11"
 # Rich text (ADR 0008): reading HTML and markdown. Plain dependencies, not shaded — see
 # backend/plugin/build.gradle.kts.
 jsoup = "1.24.1"
