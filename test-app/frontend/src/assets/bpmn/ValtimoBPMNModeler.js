@@ -3985,18 +3985,16 @@ window.ValtimoBPMNModeler = (function (e) {
             d = ((e * i - t * n) * (o - s) - (t - i) * (r * s - o * a)) / p,
             f = +l.toFixed(2),
             h = +d.toFixed(2);
-          if (
-            !(
-              f < +c(e, n).toFixed(2) ||
-              f > +u(e, n).toFixed(2) ||
-              f < +c(r, a).toFixed(2) ||
-              f > +u(r, a).toFixed(2) ||
-              h < +c(t, i).toFixed(2) ||
-              h > +u(t, i).toFixed(2) ||
-              h < +c(o, s).toFixed(2) ||
-              h > +u(o, s).toFixed(2)
-            )
-          )
+          if (!(
+            f < +c(e, n).toFixed(2) ||
+            f > +u(e, n).toFixed(2) ||
+            f < +c(r, a).toFixed(2) ||
+            f > +u(r, a).toFixed(2) ||
+            h < +c(t, i).toFixed(2) ||
+            h > +u(t, i).toFixed(2) ||
+            h < +c(o, s).toFixed(2) ||
+            h > +u(o, s).toFixed(2)
+          ))
             return { x: l, y: d };
         }
       }
@@ -16084,16 +16082,14 @@ window.ValtimoBPMNModeler = (function (e) {
                       l < g;
                       l++
                     )
-                      if (
-                        !(
-                          ((p = b.charCodeAt(l)) > 96 && p < 123) ||
-                          (p > 64 && p < 91) ||
-                          (p > 47 && p < 59) ||
-                          46 === p ||
-                          45 === p ||
-                          95 === p
-                        )
-                      ) {
+                      if (!(
+                        ((p = b.charCodeAt(l)) > 96 && p < 123) ||
+                        (p > 64 && p < 91) ||
+                        (p > 47 && p < 59) ||
+                        46 === p ||
+                        45 === p ||
+                        95 === p
+                      )) {
                         if (32 === p || (p < 14 && p > 8)) {
                           (y('missing attribute value'), (v = l));
                           continue e;
@@ -16243,15 +16239,13 @@ window.ValtimoBPMNModeler = (function (e) {
                       )
                         return b('illegal first char nodeName');
                       for (g = 1, m = l.length; g < m; g++)
-                        if (
-                          !(
-                            ((x = l.charCodeAt(g)) > 96 && x < 123) ||
-                            (x > 64 && x < 91) ||
-                            (x > 47 && x < 59) ||
-                            45 === x ||
-                            95 === x
-                          )
-                        ) {
+                        if (!(
+                          ((x = l.charCodeAt(g)) > 96 && x < 123) ||
+                          (x > 64 && x < 91) ||
+                          (x > 47 && x < 59) ||
+                          45 === x ||
+                          95 === x
+                        )) {
                           if (32 === x || (x < 14 && x > 8)) {
                             ((O = l.substring(0, g)), (w = null));
                             break;
@@ -23628,14 +23622,12 @@ window.ValtimoBPMNModeler = (function (e) {
         var n,
           i,
           r = this._modeling;
-        if (
-          !(
-            e.length < 3 ||
-            (this._setOrientation(t),
-            (i = this._filterElements(e)),
-            (n = this._createGroups(i)).length <= 2)
-          )
-        )
+        if (!(
+          e.length < 3 ||
+          (this._setOrientation(t),
+          (i = this._filterElements(e)),
+          (n = this._createGroups(i)).length <= 2)
+        ))
           return (r.distributeElements(n, this._axis, this._dimension), n);
       }),
       (Do.prototype._filterElements = function (e) {
@@ -28743,14 +28735,12 @@ window.ValtimoBPMNModeler = (function (e) {
         n.attachedToRef = i && i.businessObject;
       }),
       (bu.prototype.updateParent = function (e, t) {
-        if (
-          !(
-            e instanceof vu.b ||
-            (Object(ke.is)(e, 'bpmn:DataStoreReference') &&
-              e.parent &&
-              Object(ke.is)(e.parent, 'bpmn:Collaboration'))
-          )
-        ) {
+        if (!(
+          e instanceof vu.b ||
+          (Object(ke.is)(e, 'bpmn:DataStoreReference') &&
+            e.parent &&
+            Object(ke.is)(e.parent, 'bpmn:Collaboration'))
+        )) {
           var n = e.parent,
             i = e.businessObject,
             r = n && n.businessObject,

@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `nginx-unprivileged:1.31-alpine` and `eclipse-temurin:21-jre-noble` tags, so a rebuild picks up
   the same fixes. Valtimo's third-party versions are identical to 13.55.1's, so the security floors
   in the backend build stay as they were.
+- **JSONata 2.3.0, Playwright 1.65.1 and Node 24 typings.** The test app's own exceptions to the
+  template's versions (its JSONata runtime and the browser suite) follow the plugin, and
+  `@types/node` now matches the Node 24 the repository runs on.
 
 ### Added
 

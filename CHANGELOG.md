@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   create a draft while a process link points at a missing form. The supported range stays
   `>=13.21.0, <14`.
 
+### Security
+
+- **The frontend's JSONata is 2.3.0** (was 2.2.2), which fixes code execution through the
+  transform operator (GHSA-3x2j-862j-x779) and makes the date/time functions parse in linear time.
+  The configurators evaluate the expressions an administrator types with it. The plugin now
+  requires `jsonata@^2.3.0`, so an installation picks the fix up with the plugin.
+
 ## [1.0.4] - 2026-11-25
 
 ### Fixed
