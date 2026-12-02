@@ -319,6 +319,23 @@ This plugin pins a single Valtimo version (the `valtimo` key in `gradle/libs.ver
 - Guard against fields/endpoints that may be absent in older or newer Valtimo versions (tolerant parsing, null-safety, feature checks) rather than assuming one exact shape.
 - When a change narrows or widens the supported range, update `COMPATIBILITY.md` to record it.
 
+**Never upgrade a library that Valtimo itself declares.** Its version is Valtimo's to choose, not
+ours. That covers Valtimo's third-party BOM (`com.ritense.valtimo:valtimo-dependencies`), the Spring
+Boot BOM it imports, whatever Valtimo's own modules depend on, and on the frontend whatever the
+`@valtimo/*` packages declare. Check before bumping anything, Renovate's PRs included:
+
+```bash
+./gradlew :test-app:backend:dependencyInsight --dependency <group:artifact> --configuration runtimeClasspath
+```
+
+A `com.ritense.valtimo:*` module in that output means hands off. The reason is how resolution
+works: an unshaded plugin dependency on a library Valtimo also uses becomes the version **Valtimo**
+runs, in every host. semver4j showed what that costs: `contract` declares 5.6.0, the plugin's
+6.1.0 replaced it, and Valtimo's case-definition query failed. Where the plugin really needs a
+different major than Valtimo's, **shade and relocate it** (`shaded(...)` plus a `relocate` in
+`backend/plugin/build.gradle.kts`, as for json-schema-validator and semver4j), so Valtimo keeps
+its own. Never override Valtimo's copy.
+
 ## Testing
 
 **All tests and checks must pass before pushing:**
