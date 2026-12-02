@@ -71,6 +71,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **The test app's fonts and icon sets are bundled, not loaded from a CDN.** Fira Sans, Material
+  Icons and Font Awesome 4 and 5 now come from npm through `angular.json` instead of Google Fonts
+  and cdnjs, so the frontend renders without internet. IBM Plex, which Valtimo's Carbon stylesheet
+  loads from IBM's CDN, is the one exception; it is listed in `docs/valtimo-upstream-issues.md`.
 - **Runs on Valtimo 13.55.1** (was 13.54.0). Its swagger-ui (5.34.1) no longer carries the
   vulnerable DOMPurify. Where OpenSearch is enabled, 13.55 needs OpenSearch 2.7 or later and a
   one-time "Rebuild / migrate index" on Admin > OpenSearch.

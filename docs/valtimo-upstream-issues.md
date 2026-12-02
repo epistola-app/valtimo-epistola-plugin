@@ -78,3 +78,25 @@ case definition from the document instead (`document.definitionId().caseDefiniti
 **What would fix it.** `findOne(...).isPresent` in `CaseDefinitionCheckerImpl.existsCaseDefinition(String)`.
 Separately, a non-throwing `findActiveCaseDefinition(key): CaseDefinition?` on
 `ActiveCaseDefinitionService` would give callers inside a transaction a lookup that cannot poison it.
+
+## The Carbon stylesheet loads IBM Plex from IBM's CDN
+
+**Seen in** `@valtimo/components` 13.55.1 (`assets/css/carbon.scss`).
+
+**What happens.** `carbon.scss` configures Carbon with `$use-akamai-cdn: true`, so every
+`@font-face` for IBM Plex points at `https://1.www.s81c.com/common/carbon/plex/fonts/…`. An app
+that includes the stylesheet, as the Valtimo starter's `angular.json` does, fetches its fonts from
+IBM at run time. Without internet, or behind a strict Content-Security-Policy, the Carbon parts of
+the UI fall back to a system font. Every other font and icon set an app uses can be bundled from npm;
+this one cannot be switched off from the app, because Sass lets a module be configured only once and
+`carbon.scss` already configures Carbon's `config` module itself.
+
+**What it costs the test app.** The test app bundles Fira Sans, Material Icons and Font Awesome 4
+and 5 from npm, so it renders without internet, except for IBM Plex. It does not work around this
+(by patching `@valtimo/components` or overriding Carbon's `@font-face` rules): it lives with the gap
+until Valtimo fixes it.
+
+**What would fix it.** `$use-akamai-cdn: false` in `carbon.scss`. Carbon then emits
+`@ibm/plex/…` paths, which the Angular build resolves from `node_modules` (`@ibm/plex` is already a
+dependency of `@carbon/styles`) and bundles with the app. Apps that want the CDN can still configure
+it in their own stylesheet.
