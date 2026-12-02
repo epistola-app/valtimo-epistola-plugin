@@ -264,8 +264,7 @@ export interface ComposerValue {
             <p>{{ 'composerRefusedFields' | pluginTranslate: pluginId | async }}</p>
             <ul>
               <li *ngFor="let field of refusedFields" data-testid="epistola-composer-refused-field">
-                <strong>{{ field.label }}</strong
-                >: {{ field.message }}
+                <strong>{{ field.label }}</strong>: {{ field.message }}
               </li>
             </ul>
           </div>

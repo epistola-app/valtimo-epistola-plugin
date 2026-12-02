@@ -868,7 +868,7 @@ export class SmartExpressionEditorComponent implements OnChanges, AfterViewInit,
     const flushText = () => {
       const clean = text.split(CARET_MARKER).join('');
       if (clean) {
-        const previous = segments.at(-1);
+        const previous = segments[segments.length - 1] as SimpleExpressionSegment | undefined;
         if (previous?.kind === 'text') {
           previous.value += clean;
         } else {
@@ -1192,7 +1192,9 @@ export class SmartExpressionEditorComponent implements OnChanges, AfterViewInit,
 
     this.segments = [];
     for (const atom of atoms) {
-      const previous = this.segments.at(-1);
+      const previous = this.segments[this.segments.length - 1] as
+        | SimpleExpressionSegment
+        | undefined;
       if (atom.kind === 'text' && previous?.kind === 'text') {
         previous.value += atom.value;
       } else {

@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Built and tested against Valtimo 13.56.0** (was 13.55.1), backend and frontend. Nothing in
+  13.55.2 or 13.56.0 touches what the plugin uses: no plugin-SDK, process-link, PBAC, task,
+  Form.io or form-flow change, and the same Spring Boot, Angular, Carbon and Form.io versions.
+  13.56's contracts between plugins are for external plugins only. Since 13.56 Valtimo refuses to
+  delete a form that a process link uses, and to make a case definition final, export it or
+  create a draft while a process link points at a missing form. The supported range stays
+  `>=13.21.0, <14`.
+- **commonmark 0.33.0** (was 0.32.0), which reads a case's markdown rich text: a numeric character
+  reference to an unpaired surrogate now becomes U+FFFD. Its output is still checked against
+  Epistola's own rich-text schemas.
+- **jsonata-java 0.9.11** (was 0.9.10), the engine that evaluates data mappings: JSON `null`s from
+  indexing into an array and from `$map` are kept rather than dropped, and evaluation is capped in
+  time and memory. **Warning:** it now traces each evaluation at debug level, **values included**,
+  so with `DEBUG` on the root logger or on `com.dashjoin` the log carries case data such as names
+  and BSNs. Debug logging is normally off; where it is on, set `logging.level.com.dashjoin=INFO`.
+  See [Debug logging](docs/data-mapping.md#debug-logging).
+- **The plugin no longer replaces Valtimo's semver4j.** It used to bring semver4j 6 onto the
+  application's classpath, where it won over the 5.6.0 Valtimo's `contract` module asks for, so
+  Valtimo ran its case-definition versions on the plugin's copy; 6.1.0 broke Valtimo's
+  case-definition lookup outright. semver4j (now 6.1.0) is bundled into the plugin jar under a
+  relocated package instead, like json-schema-validator, and left out of the published POM, so
+  Valtimo keeps its own 5.6.0. It is still listed in the plugin's SBOM. An application that used
+  semver4j itself and relied on the plugin to bring it should now declare it directly.
+
+### Security
+
+- **The frontend's JSONata is 2.3.0** (was 2.2.2), which fixes code execution through the
+  transform operator (GHSA-3x2j-862j-x779) and makes the date/time functions parse in linear time.
+  The configurators evaluate the expressions an administrator types with it. The plugin now
+  requires `jsonata@^2.3.0`, so an installation picks the fix up with the plugin.
+
 ## [1.0.4] - 2026-11-25
 
 ### Fixed

@@ -48,8 +48,7 @@
     <strong>{{ 'jsonataValidationErrorsHeading' | pluginTranslate: pluginId | async }}</strong>
     <ul>
       <li *ngFor="let err of obs.validationErrors">
-        <code>{{ err.field }}</code
-        >: {{ err.message }}
+        <code>{{ err.field }}</code>: {{ err.message }}
       </li>
     </ul>
   </div>

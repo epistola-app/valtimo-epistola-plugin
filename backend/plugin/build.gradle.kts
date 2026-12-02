@@ -68,7 +68,7 @@ dependencies {
     implementation(libs.jackson.dataformat.yaml)
 
     // Rich text (ADR 0008): parsing HTML and markdown. Both pure Java with no dependencies of their
-    // own. Deliberately not shaded: shading is for a clash we have seen (json-schema-validator), and
+    // own. Deliberately not shaded: shading is for a clash we have seen (json-schema-validator, semver4j), and
     // a shaded copy would hide these from the host's vulnerability scanning and patching. jsoup is
     // already on Valtimo's classpath through Tika, and resolves to this version there.
     implementation(libs.jsoup)
@@ -77,9 +77,13 @@ dependencies {
 
     // Catalog version ranges: a process link may pin a release or a range of them, in npm's SemVer
     // range grammar (contract 2.0, "Versions and version ranges"). The server resolves a range when
-    // rendering; the plugin matches the same range to read the release a configurator shows. Pure
-    // Java, no dependencies, and not shaded for the reasons given for jsoup above.
-    implementation(libs.semver4j)
+    // rendering; the plugin matches the same range to read the release a configurator shows.
+    // Shaded, because the clash is real: Valtimo's `contract` module needs 5.6.0 (every 13.x so far)
+    // and resolves its case-definition versions through it, while `VersionRanges` needs 6.x (the
+    // processor API that keeps ranges to npm's grammar). Unshaded, ours replaced Valtimo's, and
+    // 6.1.0 broke Valtimo's case-definition query. Still listed in the published SBOM, as
+    // json-schema-validator is, so scanning sees it.
+    shaded(libs.semver4j)
 
     // Valtimo dependencies (compileOnly - provided by implementing application)
     compileOnly(libs.valtimo.core)
@@ -179,14 +183,17 @@ tasks.shadowJar {
     archiveClassifier.set("")
     configurations = listOf(shaded)
     dependencies {
-        // Bundle only the validator and its date-time library; Jackson and SnakeYAML come from the host.
+        // Bundle only the validator, its date-time library and semver4j; Jackson and SnakeYAML come
+        // from the host. semver4j's JSpecify nullness annotations are not needed at runtime.
         exclude(dependency("com.fasterxml.jackson.core:.*"))
         exclude(dependency("com.fasterxml.jackson.dataformat:.*"))
         exclude(dependency("org.yaml:.*"))
+        exclude(dependency("org.jspecify:.*"))
     }
     val prefix = "app.epistola.valtimo.shaded"
     relocate("com.networknt", "$prefix.networknt")
     relocate("com.ethlo.time", "$prefix.ethlo.time")
+    relocate("org.semver4j", "$prefix.semver4j")
     // The validator's message bundle sits at the jar root under a name the host's copy shares, and
     // whichever comes first on the classpath wins. 1.x messages carry a "{0}: " prefix 2.x does
     // not expect and lack 2.x-only keys, so relocate ours to be found regardless of order.

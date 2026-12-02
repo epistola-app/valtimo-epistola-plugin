@@ -319,6 +319,32 @@ This plugin pins a single Valtimo version (the `valtimo` key in `gradle/libs.ver
 - Guard against fields/endpoints that may be absent in older or newer Valtimo versions (tolerant parsing, null-safety, feature checks) rather than assuming one exact shape.
 - When a change narrows or widens the supported range, update `COMPATIBILITY.md` to record it.
 
+**The plugin never upgrades a library that Valtimo itself declares.** Its version is Valtimo's to
+choose, not ours. That covers Valtimo's third-party BOM (`com.ritense.valtimo:valtimo-dependencies`),
+the Spring Boot BOM it imports, whatever Valtimo's own modules depend on, and on the frontend
+whatever the `@valtimo/*` packages declare. It applies to what the plugin ships, `backend/plugin`
+and `frontend/plugin`'s dependencies, and it includes security fixes: a CVE in such a library is
+fixed upstream, in Valtimo (report it, see [docs/valtimo-upstream-issues.md](docs/valtimo-upstream-issues.md)),
+and reaches installations with the Valtimo release that ships it. Check before bumping anything the
+plugin depends on, Renovate's PRs included:
+
+```bash
+./gradlew :test-app:backend:dependencyInsight --dependency <group:artifact> --configuration runtimeClasspath
+```
+
+A `com.ritense.valtimo:*` module in that output means hands off. The reason is how resolution
+works: an unshaded plugin dependency on a library Valtimo also uses becomes the version **Valtimo**
+runs, in every host. semver4j showed what that costs: `contract` declares 5.6.0, the plugin's
+6.1.0 replaced it, and Valtimo's case-definition query failed. Where the plugin really needs a
+different major than Valtimo's, **shade and relocate it** (`shaded(...)` plus a `relocate` in
+`backend/plugin/build.gradle.kts`, as for json-schema-validator and semver4j), so Valtimo keeps
+its own.
+
+**The test-app may override.** It is our application, not something installers take: its security
+floors (`test-app/backend/build.gradle.kts`) and the workspace's pnpm overrides patch the demo
+images, and its own pins (the PostgreSQL driver) move freely. A floor there is still a CVE that
+Valtimo has to fix for everyone else, so it belongs in an upstream report as well.
+
 ## Testing
 
 **All tests and checks must pass before pushing:**

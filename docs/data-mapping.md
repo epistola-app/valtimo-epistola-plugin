@@ -305,6 +305,26 @@ mapped inside `[…]`, so a case list with one item still gives a list.
 
 See [Rich text](rich-text.md) for the formats, what each keeps, and how to add one.
 
+## Debug logging
+
+> **Warning:** at `DEBUG`, mappings write case data to the log.
+
+The JSONata engine (`com.dashjoin.jsonata`, from jsonata-java 0.9.11) traces each evaluation at
+`java.util.logging`'s `FINE` level, and the trace includes the values it reads: a line like
+`variable name=doc val={aanvrager={naam=…}}`. Spring Boot routes `java.util.logging` into the
+application log, and the GZAC template's `LevelChangePropagator` passes logback levels down to it,
+so `FINE` is on whenever `DEBUG` is on for the root logger (`logback.loglevel=DEBUG`) or for
+`com.dashjoin`. Names, BSNs and addresses from the case then reach whoever reads the log.
+
+Debug logging is normally off, and the plugin's own logging never carries case data. Where `DEBUG`
+has to be on for a while, keep the engine quiet:
+
+```yaml
+logging:
+  level:
+    com.dashjoin: INFO
+```
+
 ## Key Files
 
 | File                                                    | Role                                               |

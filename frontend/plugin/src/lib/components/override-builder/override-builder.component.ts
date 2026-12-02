@@ -91,8 +91,7 @@ export type OverrideMapping = Record<string, Record<string, string>>;
         <i class="mdi mdi-alert-outline"></i>
         <div>
           <strong>This form has no field named</strong>
-          <code *ngFor="let key of unknownFieldReferences; let i = index">{{ key }}</code
-          >.
+          <code *ngFor="let key of unknownFieldReferences; let i = index">{{ key }}</code>.
           <span>
             <code>$form</code> only sees the form you are editing. If the value comes from an
             earlier step of a Form Flow, add a field to <em>this</em> form with exactly that
