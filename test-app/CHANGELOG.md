@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **JSONata 2.3.0, Playwright 1.65.1 and Node 24 typings.** The test app's own exceptions to the
   template's versions (its JSONata runtime and the browser suite) follow the plugin, and
   `@types/node` now matches the Node 24 the repository runs on.
+- **PostgreSQL driver 42.7.15** and netty's macOS DNS resolver 4.2.21, the test app's own
+  backend libraries.
 
 ### Added
 
