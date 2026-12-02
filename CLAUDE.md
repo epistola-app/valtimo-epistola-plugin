@@ -336,6 +336,12 @@ different major than Valtimo's, **shade and relocate it** (`shaded(...)` plus a 
 `backend/plugin/build.gradle.kts`, as for json-schema-validator and semver4j), so Valtimo keeps
 its own. Never override Valtimo's copy.
 
+**That includes security fixes.** A CVE in a library Valtimo declares is fixed upstream, in Valtimo:
+report it there (see [docs/valtimo-upstream-issues.md](docs/valtimo-upstream-issues.md)) and take
+the fix with the Valtimo release that ships it. No version floor, `dependencyManagement` override,
+Spring Boot version property or pnpm override raises it here, not even in the test-app. Renovate's
+vulnerability PRs fall under the same rule.
+
 ## Testing
 
 **All tests and checks must pass before pushing:**
