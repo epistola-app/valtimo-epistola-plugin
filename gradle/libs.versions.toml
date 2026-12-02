@@ -12,12 +12,10 @@ jsonata = "0.9.11"
 # backend/plugin/build.gradle.kts.
 jsoup = "1.24.1"
 commonmark = "0.33.0"
-# Catalog version ranges (npm SemVer range grammar, as contract 2.0 defines it). Not shaded, so this
-# is also the version the host's Valtimo runs: com.ritense.valtimo:contract asks for 5.6.0 and gets
-# this. Hold at 6.0.0: under 6.1.0 Valtimo's case-definition query fails ("Cannot compare left
-# expression of type 'org.semver4j.Semver' with right expression of type 'java.lang.Long'", seen in
-# TraineeDossierProvisioningE2ETest on Renovate's #244).
-semver4j = "6.0.0"
+# Catalog version ranges (npm SemVer range grammar, as contract 2.0 defines it). Shaded, so this
+# no longer decides the version Valtimo runs (its `contract` module wants 5.6.0) — see
+# backend/plugin/build.gradle.kts.
+semver4j = "6.1.0"
 # Shaded into the plugin jar (relocated) — see backend/plugin/build.gradle.kts
 json-schema-validator = "2.0.8"
 testcontainers = "2.0.5"

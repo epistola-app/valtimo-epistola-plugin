@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so with `DEBUG` on the root logger or on `com.dashjoin` the log carries case data such as names
   and BSNs. Debug logging is normally off; where it is on, set `logging.level.com.dashjoin=INFO`.
   See [Debug logging](docs/data-mapping.md#debug-logging).
+- **The plugin no longer replaces Valtimo's semver4j.** It used to bring semver4j 6 onto the
+  application's classpath, where it won over the 5.6.0 Valtimo's `contract` module asks for, so
+  Valtimo ran its case-definition versions on the plugin's copy; 6.1.0 broke Valtimo's
+  case-definition lookup outright. semver4j (now 6.1.0) is bundled into the plugin jar under a
+  relocated package instead, like json-schema-validator, and left out of the published POM, so
+  Valtimo keeps its own 5.6.0. It is still listed in the plugin's SBOM. An application that used
+  semver4j itself and relied on the plugin to bring it should now declare it directly.
 
 ### Security
 
