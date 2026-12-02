@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   delete a form that a process link uses, and to make a case definition final, export it or
   create a draft while a process link points at a missing form. The supported range stays
   `>=13.21.0, <14`.
+- **commonmark 0.33.0** (was 0.32.0), which reads a case's markdown rich text: a numeric character
+  reference to an unpaired surrogate now becomes U+FFFD. Its output is still checked against
+  Epistola's own rich-text schemas.
 
 ### Security
 
