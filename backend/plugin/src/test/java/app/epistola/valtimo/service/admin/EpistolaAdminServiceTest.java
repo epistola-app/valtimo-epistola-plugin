@@ -54,6 +54,7 @@ import com.ritense.processdocument.service.ProcessDefinitionCaseDefinitionServic
 import com.ritense.processlink.domain.ActivityTypeWithEventName;
 import com.ritense.processlink.domain.ProcessLink;
 import com.ritense.processlink.service.ProcessLinkService;
+import com.ritense.valtimo.contract.case_.CaseDefinitionId;
 import com.ritense.valtimo.epistola.plugin.EpistolaPlugin;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -1537,5 +1538,23 @@ class EpistolaAdminServiceTest {
         when(repositoryService.getBpmnModelInstance(processDefinitionId)).thenReturn(model);
         when(model.getModelElementById(activityId)).thenReturn(element);
         when(element.getName()).thenReturn(activityName);
+    }
+
+    @Nested
+    class VersionTagOf {
+
+        // Read from the id's string form, never through getVersionTag(): that returns Valtimo's
+        // semver4j type, which shading rewrites into a method Valtimo does not have.
+        @Test
+        void readsTheVersionFromTheCaseDefinitionId() {
+            assertThat(EpistolaAdminService.versionTagOf(CaseDefinitionId.of("bezwaar", "1.2.3")))
+                    .isEqualTo("1.2.3");
+        }
+
+        @Test
+        void keepsAPreReleaseAndAKeyWithHyphens() {
+            assertThat(EpistolaAdminService.versionTagOf(CaseDefinitionId.of("form-flow-demo", "2.0.0-rc.1")))
+                    .isEqualTo("2.0.0-rc.1");
+        }
     }
 }

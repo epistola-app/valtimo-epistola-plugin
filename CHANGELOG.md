@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The admin page's plugin usage overview works again.** Since 1.0.5 it failed with
+  `NoSuchMethodError: … CaseDefinitionId.getVersionTag()` in every installation: bundling semver4j
+  under a relocated package also rewrote the plugin's call to Valtimo's case-definition version,
+  which returns Valtimo's own semver4j type, into a method Valtimo does not have. The plugin now
+  reads the version without naming that type, and the build checks the bundled jar for any call
+  into Valtimo that relocation has rewritten this way.
+
 ## [1.0.5] - 2026-12-02
 
 ### Changed

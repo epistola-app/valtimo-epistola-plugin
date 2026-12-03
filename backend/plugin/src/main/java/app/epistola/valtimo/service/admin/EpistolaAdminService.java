@@ -54,6 +54,7 @@ import com.ritense.processdocument.domain.ProcessDefinitionCaseDefinition;
 import com.ritense.processdocument.domain.ProcessDefinitionId;
 import com.ritense.processdocument.service.ProcessDefinitionCaseDefinitionService;
 import com.ritense.processlink.service.ProcessLinkService;
+import com.ritense.valtimo.contract.case_.CaseDefinitionId;
 import com.ritense.valtimo.epistola.plugin.EpistolaPlugin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -664,15 +665,29 @@ public class EpistolaAdminService {
                     .findByProcessDefinitionId(ProcessDefinitionId.of(processDefinitionId));
             if (link != null) {
                 var caseDefId = link.getId().getCaseDefinitionId();
-                return new CaseInfo(
-                        caseDefId.getKey(),
-                        caseDefId.getVersionTag() != null ? caseDefId.getVersionTag().toString() : null
-                );
+                return new CaseInfo(caseDefId.getKey(), versionTagOf(caseDefId));
             }
         } catch (Exception e) {
             log.debug("Could not resolve case definition for process '{}': {}", processDefinitionId, e.getMessage());
         }
         return null;
+    }
+
+    /**
+     * A case definition's version, read from its {@code key:version} string form (the form
+     * {@code CaseDefinitionId.of(String)} parses) rather than {@code getVersionTag()}. That accessor
+     * returns Valtimo's {@code org.semver4j.Semver}, and the plugin shades semver4j: relocation
+     * rewrites the call to return the plugin's copy, a method Valtimo does not have, so it fails
+     * with {@code NoSuchMethodError} in every host. Never name a semver4j type in a call into
+     * Valtimo; {@code ShadedJarHostBoundaryTest} guards it.
+     */
+    static String versionTagOf(CaseDefinitionId caseDefinitionId) {
+        String id = caseDefinitionId.toString();
+        String prefix = caseDefinitionId.getKey() + ":";
+        if (id == null || !id.startsWith(prefix) || id.length() == prefix.length()) {
+            return null;
+        }
+        return id.substring(prefix.length());
     }
 
     private ProcessDefinition resolveProcessDefinition(String processDefinitionKey) {

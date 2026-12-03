@@ -243,6 +243,12 @@ tasks.test {
     failOnNoDiscoveredTests.set(false)
     // The mock-server integration test runs against the contract the client is pinned to.
     systemProperty("epistola.mock-server.version", libs.versions.epistola.client.get())
+    // ShadedJarHostBoundaryTest reads the shaded jar: relocation can rewrite a call into Valtimo to a
+    // signature Valtimo does not have, which only the relocated bytecode shows.
+    dependsOn(tasks.shadowJar)
+    val shadedJar = tasks.shadowJar.flatMap { it.archiveFile }
+    inputs.file(shadedJar).withPropertyName("shadedJar")
+    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Depistola.shaded-jar=${shadedJar.get().asFile.absolutePath}") })
 }
 
 // The contract client has to keep reading servers older than the contract it was generated from.
