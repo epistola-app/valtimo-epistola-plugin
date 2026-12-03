@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-03
+
 ### Fixed
 
 - **The admin page's plugin usage overview works again.** Since 1.0.5 it failed with
