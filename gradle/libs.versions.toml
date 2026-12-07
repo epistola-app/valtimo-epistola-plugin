@@ -1,7 +1,7 @@
 [versions]
 # Dependencies
 valtimo = "13.56.0.RELEASE"
-epistola-client = "2.0.0"
+epistola-client = "2.1.1"
 lombok = "1.18.48"
 # From 0.9.11 jsonata-java traces evaluation through java.util.logging at FINE, values included
 # ("variable name=data val={…}"), and Spring Boot's JUL bridge turns DEBUG on the root or on
