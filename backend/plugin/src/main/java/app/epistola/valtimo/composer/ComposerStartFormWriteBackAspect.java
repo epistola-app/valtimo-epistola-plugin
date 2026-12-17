@@ -17,8 +17,8 @@
  */
 package app.epistola.valtimo.composer;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.form.web.rest.dto.FormSubmissionResult;
 import com.ritense.form.web.rest.dto.FormSubmissionResultSucceeded;
 import java.util.LinkedHashMap;
@@ -137,7 +137,7 @@ public class ComposerStartFormWriteBackAspect {
             return Map.of();
         }
         Map<String, Object> byVariableName = new LinkedHashMap<>();
-        formData.fieldNames().forEachRemaining(field -> {
+        formData.propertyNames().forEach(field -> {
             if (!field.startsWith("pv:") || field.length() <= "pv:".length()) {
                 return;
             }

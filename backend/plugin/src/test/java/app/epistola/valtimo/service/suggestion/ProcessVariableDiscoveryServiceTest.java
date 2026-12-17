@@ -17,7 +17,7 @@
  */
 package app.epistola.valtimo.service.suggestion;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.JsonNodeFactory;
 import com.ritense.plugin.domain.PluginProcessLink;
 import com.ritense.processlink.domain.ProcessLink;
 import com.ritense.processlink.service.ProcessLinkService;

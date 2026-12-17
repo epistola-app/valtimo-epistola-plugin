@@ -20,7 +20,7 @@ package app.epistola.valtimo.config;
 import app.epistola.valtimo.mapping.JsonataMappingService;
 import app.epistola.valtimo.service.EpistolaService;
 import app.epistola.valtimo.service.completion.EpistolaResultCollectorRunner;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.document.service.DocumentService;
 import app.epistola.valtimo.domain.DocumentStorageTarget;
 import app.epistola.valtimo.service.download.DocumentStorageStrategy;

@@ -73,7 +73,7 @@ class EpistolaGenerationResourceAuthorizationTest {
         previewService = mock(app.epistola.valtimo.service.preview.PreviewService.class);
         var jsonataMappingService = mock(app.epistola.valtimo.mapping.JsonataMappingService.class);
         var documentService = mock(com.ritense.document.service.DocumentService.class);
-        var objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var objectMapper = new tools.jackson.databind.ObjectMapper();
         authorizationService = mock(AuthorizationService.class);
         operatonTaskService = mock(OperatonTaskService.class);
 

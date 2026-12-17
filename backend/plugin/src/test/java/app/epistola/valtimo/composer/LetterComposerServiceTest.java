@@ -27,7 +27,7 @@ import app.epistola.valtimo.service.EpistolaService;
 import app.epistola.valtimo.composer.LetterComposerService.ComposerContext;
 import app.epistola.valtimo.composer.LetterComposerService.PreparedLetter;
 import app.epistola.valtimo.service.form.FormioFormGenerator;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.plugin.service.PluginService;
 import com.ritense.valtimo.epistola.plugin.EpistolaPlugin;
 import org.junit.jupiter.api.BeforeEach;

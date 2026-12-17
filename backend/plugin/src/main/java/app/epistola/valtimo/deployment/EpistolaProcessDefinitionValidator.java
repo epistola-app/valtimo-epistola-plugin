@@ -468,7 +468,7 @@ public class EpistolaProcessDefinitionValidator {
         if (props == null || !props.hasNonNull("resultProcessVariable")) {
             return null;
         }
-        String value = props.get("resultProcessVariable").asText();
+        String value = props.get("resultProcessVariable").asText("");
         return value.isBlank() ? null : value;
     }
 

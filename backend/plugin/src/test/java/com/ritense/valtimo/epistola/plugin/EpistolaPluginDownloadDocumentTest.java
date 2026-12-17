@@ -24,7 +24,7 @@ import app.epistola.valtimo.service.completion.EpistolaResultCollectorRunner;
 import app.epistola.valtimo.service.download.DocumentStorageStrategy;
 import app.epistola.valtimo.service.download.ProcessVariableStorageStrategy;
 import app.epistola.valtimo.service.download.TemporaryResourceStorageStrategy;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.document.service.DocumentService;
 import com.ritense.resource.service.TemporaryResourceStorageService;
 import org.junit.jupiter.api.BeforeEach;

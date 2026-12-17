@@ -17,9 +17,9 @@
  */
 package app.epistola.valtimo.expression;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaLocation;
@@ -100,7 +100,7 @@ public class ExpressionFunctionSchemaResolver {
                 return Result.error(
                         "UNSUPPORTED_JSON_SCHEMA_DIALECT",
                         "Result schema resource '" + annotation.value() + "' declares unsupported dialect '"
-                                + schema.path("$schema").asText() + "'"
+                                + schema.path("$schema").asText("") + "'"
                 );
             }
             List<Error> errors = schemaRegistry
@@ -123,7 +123,7 @@ public class ExpressionFunctionSchemaResolver {
                 );
             }
             return new Result(schema, null);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return Result.error(
                     "MALFORMED_JSON_SCHEMA",
                     "Result schema resource '" + annotation.value() + "' contains malformed JSON: "

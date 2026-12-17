@@ -100,7 +100,7 @@ dependencies {
     compileOnly(libs.valtimo.form.flow)
     compileOnly(libs.valtimo.importer)
     compileOnly(libs.valtimo.temporary.resource.storage)
-    compileOnly(libs.spring.boot.starter.aop)
+    compileOnly(libs.spring.boot.starter.aspectj)
     compileOnly(libs.spring.boot.starter.security)
 
     // Lombok
@@ -186,7 +186,8 @@ tasks.shadowJar {
         // Bundle only the validator, its date-time library and semver4j; Jackson and SnakeYAML come
         // from the host. semver4j's JSpecify nullness annotations are not needed at runtime.
         exclude(dependency("com.fasterxml.jackson.core:.*"))
-        exclude(dependency("com.fasterxml.jackson.dataformat:.*"))
+        exclude(dependency("tools.jackson.core:.*"))
+        exclude(dependency("tools.jackson.dataformat:.*"))
         exclude(dependency("org.yaml:.*"))
         exclude(dependency("org.jspecify:.*"))
     }

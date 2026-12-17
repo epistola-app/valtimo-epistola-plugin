@@ -18,7 +18,7 @@
 package app.epistola.valtimo.richtext;
 
 import app.epistola.valtimo.domain.TemplateField.RichTextKind;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

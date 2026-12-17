@@ -19,14 +19,13 @@ package app.epistola.valtimo.service.suggestion;
 
 import app.epistola.valtimo.service.EpistolaService;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.ritense.document.domain.DocumentDefinition;
 import com.ritense.document.service.DocumentDefinitionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -95,12 +94,10 @@ public class VariableSuggestionService {
             return;
         }
 
-        Iterator<Map.Entry<String, JsonNode>> fields = properties.fields();
-        while (fields.hasNext()) {
-            Map.Entry<String, JsonNode> field = fields.next();
+        for (Map.Entry<String, JsonNode> field : properties.properties()) {
             String path = prefix.isEmpty() ? field.getKey() : prefix + "." + field.getKey();
             JsonNode fieldSchema = field.getValue();
-            String type = fieldSchema.has("type") ? fieldSchema.get("type").asText() : "";
+            String type = fieldSchema.has("type") ? fieldSchema.get("type").asText("") : "";
 
             paths.add(path);
 

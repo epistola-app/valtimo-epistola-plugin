@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 
 import app.epistola.valtimo.mapping.JsonataMappingService;
 import app.epistola.valtimo.richtext.RichTextValues;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import app.epistola.valtimo.expression.ExpressionFunctionRegistry;
 import com.ritense.document.domain.impl.JsonSchemaDocument;
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinitionId;

@@ -18,6 +18,7 @@
 package app.epistola.valtimo.service;
 
 import app.epistola.valtimo.client.EpistolaApiClientFactory;
+import app.epistola.valtimo.client.ProblemExtensions;
 import app.epistola.valtimo.domain.AttributeDefinition;
 import app.epistola.valtimo.domain.CatalogInfo;
 import app.epistola.valtimo.domain.CatalogReleases;
@@ -1477,7 +1478,7 @@ public class EpistolaServiceImpl implements EpistolaService {
                     problem,
                     problem.getProblemStatus(),
                     problem.getType().toString(),
-                    problem.getExtensions());
+                    ProblemExtensions.asJava(problem.getExtensions()));
         }
         if (cause instanceof RestClientResponseException response) {
             return new EpistolaApiException(

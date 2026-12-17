@@ -18,7 +18,7 @@
 package app.epistola.valtimo.composer;
 
 import app.epistola.valtimo.domain.DynamicDocument;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;

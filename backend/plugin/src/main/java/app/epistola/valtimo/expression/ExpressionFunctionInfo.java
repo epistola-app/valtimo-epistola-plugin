@@ -17,7 +17,7 @@
  */
 package app.epistola.valtimo.expression;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 
