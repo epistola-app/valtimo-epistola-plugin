@@ -11,14 +11,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- **Runs on Valtimo 13.56.0** (was 13.55.1). 13.55.2's security fixes are in Valtimo's own images
+- **Runs on Valtimo 13.57.0** (was 13.55.1). 13.55.2's security fixes are in Valtimo's own images
   (nginx 1.31.9, the latest Java 21 runtime); the demo images are built on the floating
   `nginx-unprivileged:1.31-alpine` and `eclipse-temurin:21-jre-noble` tags, so a rebuild picks up
-  the same fixes. Valtimo's third-party versions are identical to 13.55.1's, so the security floors
-  in the backend build stay as they were.
-- **JSONata 2.3.0, Playwright 1.65.1 and Node 24 typings.** The test app's own exceptions to the
+  the same fixes. Valtimo's third-party versions are identical across 13.55.1, 13.56.0 and
+  13.57.0, so the security floors in the backend build stay as they were. 13.57 refuses to start
+  when an external plugin's host is not on `valtimo.external-plugin.allowed-host-origins`; the test
+  app deploys no external plugins, so there is nothing to configure.
+- **JSONata 2.3.3, Playwright 1.66.0 and Node 24 typings.** The test app's own exceptions to the
   template's versions (its JSONata runtime and the browser suite) follow the plugin, and
   `@types/node` now matches the Node 24 the repository runs on.
+- **Build tooling**: Gradle 9.9.4, oxlint 1.98.0, Spotless 8.12.0 (license headers only),
+  ktlint-gradle 15.0.1, and mockito-kotlin 6.4.0 for the backend tests.
 - **PostgreSQL driver 42.7.15** and netty's macOS DNS resolver 4.2.21, the test app's own
   backend libraries.
 

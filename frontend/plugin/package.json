@@ -17,7 +17,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "jsonata": "^2.3.0",
+    "jsonata": "^2.3.3",
     "tslib": "^2.8.1"
   },
   "devDependencies": {
@@ -27,11 +27,11 @@
     "@ngx-translate/core": "16.0.4",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.4",
-    "@valtimo/components": "13.56.0",
-    "@valtimo/plugin": "13.56.0",
-    "@valtimo/process-link": "13.56.0",
-    "@valtimo/security": "13.56.0",
-    "@valtimo/shared": "13.56.0",
+    "@valtimo/components": "13.57.0",
+    "@valtimo/plugin": "13.57.0",
+    "@valtimo/process-link": "13.57.0",
+    "@valtimo/security": "13.57.0",
+    "@valtimo/shared": "13.57.0",
     "carbon-components-angular": "5.57.6",
     "formiojs": "4.19.5",
     "jest": "^30.5.2",
