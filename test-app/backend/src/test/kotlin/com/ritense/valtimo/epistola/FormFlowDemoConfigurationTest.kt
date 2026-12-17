@@ -4,10 +4,10 @@
 
 package com.ritense.valtimo.epistola
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.ClassPathResource
+import tools.jackson.databind.ObjectMapper
 
 /**
  * Guards the shape of the **Form Flow voorbeeld** demo case.
@@ -99,8 +99,8 @@ class FormFlowDemoConfigurationTest {
         // only by prefilling a component on this step that re-declares the same key, so every
         // $form.<key> must exist both here and on the step that submits it. Rename either and the
         // preview silently falls back to the case document with nothing failing.
-        val confirmKeys = formOf("confirm-letter").path("components").map { it.path("key").asText() }
-        val inputKeys = formOf("generate-letter").path("components").map { it.path("key").asText() }
+        val confirmKeys = formOf("confirm-letter").path("components").values().map { it.path("key").asText() }
+        val inputKeys = formOf("generate-letter").path("components").values().map { it.path("key").asText() }
         referenced.forEach { key ->
             assertThat(confirmKeys).describedAs("confirmation step needs a carrier for %s", key).contains(key)
             assertThat(inputKeys)
@@ -125,7 +125,7 @@ class FormFlowDemoConfigurationTest {
 
     private fun formOf(name: String) = readJson("$BASE/form/$name.form.json")
 
-    private fun formTextOf(step: com.fasterxml.jackson.databind.JsonNode) =
+    private fun formTextOf(step: tools.jackson.databind.JsonNode) =
         readText("$BASE/form/${step.path("type").path("properties").path("definition").asText()}.form.json")
 
     private fun readJson(path: String) = ClassPathResource(path).inputStream.use { mapper.readTree(it) }

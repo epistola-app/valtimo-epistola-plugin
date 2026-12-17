@@ -46,7 +46,8 @@ dependencyManagement {
 //
 // TODO: drop the shading (back to a plain `implementation` dependency) once the Valtimo floor in
 //  COMPATIBILITY.md ships a json-schema-validator whose API matches ours (2.x or later), or no
-//  longer ships it at all. Check with:
+//  longer ships it at all. That floor is now 13.58.0, which ships 3.0.9, the version shaded here;
+//  dropping it also drops the relocated message bundle. Check with:
 //  ./gradlew :test-app:backend:dependencyInsight --dependency json-schema-validator --configuration runtimeClasspath
 val shaded: Configuration by configurations.creating
 configurations {

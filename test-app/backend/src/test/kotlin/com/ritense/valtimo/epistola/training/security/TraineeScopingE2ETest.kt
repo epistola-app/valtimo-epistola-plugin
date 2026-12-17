@@ -6,8 +6,6 @@ package com.ritense.valtimo.epistola.training.security
 
 import app.epistola.valtimo.domain.GenerationJobResult
 import app.epistola.valtimo.service.EpistolaService
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.service.DocumentService
 import com.ritense.valtimo.Application
@@ -24,8 +22,8 @@ import org.mockito.kotlin.whenever
 import org.operaton.bpm.engine.RepositoryService
 import org.operaton.bpm.engine.TaskService
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.core.authority.SimpleGrantedAuthority
@@ -49,6 +47,8 @@ import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -211,7 +211,7 @@ class TraineeScopingE2ETest {
                 .createProcessDefinitionQuery()
                 .processDefinitionKey(SHARED_CASE)
                 .versionTag("CD:$SHARED_CASE:1.0.0")
-                .singleResult()
+                .singleResult()!!
                 .id
         val processLink =
             """{"processDefinitionId":"$sharedProcessDefinition","activityId":"generate-letter",""" +
@@ -243,7 +243,7 @@ class TraineeScopingE2ETest {
                 .createProcessDefinitionQuery()
                 .processDefinitionKey(DOSSIER_PROCESS)
                 .versionTag("CD:$ownKey:1.0.0")
-                .singleResult()
+                .singleResult()!!
                 .id
         val links = perform(get("/api/v1/process-link?processDefinitionId=$ownProcessDefinition"), alice)
         assertThat(links.response.status).isEqualTo(200)
@@ -316,7 +316,7 @@ class TraineeScopingE2ETest {
         assertThat(result.response.status).describedAs(result.response.contentAsString).isEqualTo(200)
         val body = objectMapper.readTree(result.response.contentAsString)
         val items = if (body.isArray) body else body["content"]
-        return items.map { (it["key"] ?: it["caseDefinitionKey"] ?: it["id"]["key"]).asText() }
+        return items.values().map { (it["key"] ?: it["caseDefinitionKey"] ?: it["id"]["key"]).asText() }
     }
 
     @Test
@@ -356,7 +356,7 @@ class TraineeScopingE2ETest {
             .createProcessDefinitionQuery()
             .processDefinitionKey(processDefinitionKey)
             .versionTag(versionTag)
-            .singleResult()
+            .singleResult()!!
             .id
 
     /** A process link of that process definition, on [activityId] when given. */
@@ -370,9 +370,9 @@ class TraineeScopingE2ETest {
                     (if (activityId != null) " AND activity_id = ?" else ""),
                 String::class.java,
                 *listOfNotNull(processDefinitionId, activityId).toTypedArray(),
-            ).first()
+            ).first()!!
 
-    private fun ids(page: JsonNode): List<String> = page["content"].map { it["id"].asText() }
+    private fun ids(page: JsonNode): List<String> = page["content"].values().map { it["id"].asText() }
 
     private fun createdBy(documentId: String): String =
         runWithoutAuthorization {
@@ -383,7 +383,7 @@ class TraineeScopingE2ETest {
         taskService
             .createTaskQuery()
             .processInstanceBusinessKey(documentId)
-            .singleResult()
+            .singleResult()!!
             .id
 
     private fun postJson(

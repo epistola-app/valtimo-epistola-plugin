@@ -40,60 +40,19 @@ plugins {
 // the build ("GRANULARITY is available only since 2.3.0"). Keep it on the Kotlin plugin's version.
 extra["kotlin.version"] = libs.versions.kotlin.get()
 
-// Security patch floors for the demo image. The same Boot BOM also wins over Valtimo's own BOM:
-// Valtimo 13.56.0 pins Tomcat 10.1.60 and commons-lang3 3.20.0, and the image shipped Boot 3.5.16's
-// 10.1.55 and 3.17.0. Each override stays on the line Boot 3.5 already uses (a patch, or a minor
-// where the line has no fixed patch), so this is a security floor, not an upgrade of the platform.
-// Revisit, and drop what Boot or Valtimo has caught up with, on every Valtimo bump.
-extra["tomcat.version"] = "10.1.62"
-extra["netty.version"] = "4.1.141.Final"
-extra["jackson-bom.version"] = "2.21.8"
-extra["log4j2.version"] = "2.25.5"
-extra["httpclient5.version"] = "5.6.5"
-extra["httpcore5.version"] = "5.4.4"
-extra["commons-lang3.version"] = "3.22.0"
+// Valtimo's own versions. With Spring's dependency-management plugin, Boot 4.1's BOM wins over
+// Valtimo's platform (Valtimo's 13.58 upgrade guide says to set these by hand): without them the
+// app runs Liquibase 5.0.4, which Valtimo pins strictly to 4.33.0 and which is FSL-licensed,
+// Hibernate 7.4.15 and Tomcat 11.0.27. Re-check against the guide on every Valtimo bump.
+extra["liquibase.version"] = "4.33.0"
+extra["hibernate.version"] = "7.4.17.Final"
+extra["tomcat.version"] = "11.0.29"
 
-dependencyManagement {
-    dependencies {
-        dependency("com.google.guava:guava:33.8.0-jre")
-        dependency("org.json:json:20260814")
-        dependencySet("org.bouncycastle:1.87") {
-            entry("bcprov-jdk18on")
-            entry("bcpkix-jdk18on")
-            entry("bcutil-jdk18on")
-            entry("bcjmail-jdk18on")
-        }
-        // Valtimo's OpenSearch support (spring-data-opensearch 1.6.1) brings 2.18.0; the fix for
-        // CVE-2025-9624 is in 2.19.4. A minor of the same client line, moved together.
-        dependencySet("org.opensearch:2.19.7") {
-            listOf(
-                "opensearch",
-                "opensearch-cli",
-                "opensearch-common",
-                "opensearch-compress",
-                "opensearch-core",
-                "opensearch-geo",
-                "opensearch-secure-sm",
-                "opensearch-task-commons",
-                "opensearch-telemetry",
-                "opensearch-x-content",
-            ).forEach { entry(it) }
-        }
-        dependencySet("org.opensearch.client:2.19.7") {
-            entry("opensearch-rest-client")
-            entry("opensearch-rest-high-level-client")
-        }
-        dependencySet("org.opensearch.plugin:2.19.7") {
-            listOf(
-                "aggs-matrix-stats-client",
-                "lang-mustache-client",
-                "mapper-extras-client",
-                "parent-join-client",
-                "rank-eval-client",
-            ).forEach { entry(it) }
-        }
-    }
-}
+// Security patch floors for the demo image, above what Boot 4.1 and Valtimo 13.58 resolve. The
+// Boot 3.5 floors (Tomcat 10.1, Netty 4.1, Jackson 2.21, log4j, HttpClient 5, Guava, BouncyCastle,
+// org.json, OpenSearch 2.19) are gone: 13.58 resolves each at or above them. Revisit, and drop
+// what Boot or Valtimo has caught up with, on every Valtimo bump.
+extra["commons-lang3.version"] = "3.22.0"
 
 // ktlint embeds a Kotlin compiler of its own, and the same pin would move that one too: to 2.4,
 // whose compiler API ktlint 1.x cannot drive ("Extensions storage is not registered"). The pin
@@ -162,6 +121,8 @@ dependencies {
     testImplementation(libs.valtimo.test.utils.common)
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.security.test)
+    // @AutoConfigureMockMvc moved to its own module in Spring Boot 4.
+    testImplementation("org.springframework.boot:spring-boot-webmvc-test")
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.kotlin)
     // No json-schema-validator here: Valtimo ships its own (1.x since 13.47) and a second version

@@ -3,12 +3,12 @@
 // SPDX-License-Identifier: EUPL-1.2
 package com.ritense.valtimo.epistola.evenement
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.processdocument.service.ValueResolverDelegateService
 import com.ritense.valtimo.contract.annotation.ProcessBean
 import org.operaton.bpm.engine.delegate.DelegateExecution
 import org.operaton.bpm.engine.delegate.JavaDelegate
 import org.springframework.stereotype.Component
+import tools.jackson.databind.ObjectMapper
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
 

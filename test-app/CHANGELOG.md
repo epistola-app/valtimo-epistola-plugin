@@ -11,6 +11,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Runs on Valtimo 13.58.0**: Spring Boot 4.1, Spring Security 7, Jackson 3 and Operaton 2. The
+  backend's Boot 3.5 security floors are gone (13.58 resolves each at or above them, except
+  commons-lang3, still floored at 3.22.0), and the build now sets Valtimo's own Liquibase 4.33.0,
+  Hibernate 7.4.17 and Tomcat 11.0.29, which Boot 4.1's dependency management would otherwise
+  replace with Liquibase 5.0.4 (FSL-licensed), Hibernate 7.4.15 and Tomcat 11.0.27. The training
+  facility's request matchers use Spring Security 7's path patterns. Four Kotlin tests read a JSON
+  array with `map { }`, which on Jackson 3 maps the node itself rather than its elements, so they
+  compiled and checked nothing; they read `values()` now.
+- **`.trivyignore` drops what 13.58 fixed**: Spring Framework 6.2's CVEs (the app is on Spring
+  7.0.11) and the Jackson copy inside Operaton 1's webjar (Operaton 2's embeds no jars). A Trivy
+  scan of the backend war finds no high or critical vulnerability without them.
 - **Runs on Valtimo 13.57.0** (was 13.55.1). 13.55.2's security fixes are in Valtimo's own images
   (nginx 1.31.9, the latest Java 21 runtime); the demo images are built on the floating
   `nginx-unprivileged:1.31-alpine` and `eclipse-temurin:21-jre-noble` tags, so a rebuild picks up

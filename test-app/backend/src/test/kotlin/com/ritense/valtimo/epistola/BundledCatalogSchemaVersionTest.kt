@@ -18,10 +18,10 @@
 package com.ritense.valtimo.epistola
 
 import app.epistola.valtimo.service.versioncheck.SemVersion
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
+import tools.jackson.databind.ObjectMapper
 
 /**
  * Guards the bundled classpath catalogs against catalog wire-schema drift.

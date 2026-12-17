@@ -162,6 +162,19 @@ docker/            # Docker compose for local dependencies
   against `COMPLETED`. Resource addresses are `key` everywhere; `id`/`slug` are gone.
   `oldestSupportedServerTest` runs the mock-server test against the oldest contract a supported
   Suite serves (2.0.0); it is part of `check`/`build`, not `test`.
+- **Valtimo 13.58 is Spring Boot 4 / Jackson 3 / Operaton 2**, and three traps follow from it:
+  - **The Epistola client is built for Spring 6** (`client-spring3-restclient`). On Spring 7,
+    Spring's default Jackson 3 converter sits ahead of the client's own and wins, writing unset
+    fields as `null` (which the contract reads as values). `EpistolaApiClientFactory` removes it;
+    keep every client going through that factory. Problem extensions arrive as Scala collections
+    (Operaton 2 brings jackson-module-scala and the client's `Serializer` registers every module),
+    so read them through `ProblemExtensions.asJava`.
+  - **Jackson 3 accessors are strict**: `asText()` on an object or array, `textValue()` on a
+    non-string and `asInt()` on non-numeric text throw instead of defaulting. Guard with a type
+    check or use the defaulting form (`asText("")`).
+  - **In Kotlin, `jsonNode.map { }` maps the node itself**: Jackson 3 added a member
+    `map(Function)`, which beats the Iterable extension. It usually still compiles. Use
+    `jsonNode.values().map { }`.
 - **Plugin properties**: Backend `@PluginProperty` keys must match frontend field names exactly
 - **Translations**: Add both `nl` and `en` translations in `epistola.specification.ts`
 - **Letter composer** (`epistola-letter-composer`, stable since 1.0): pick a letter from a configured

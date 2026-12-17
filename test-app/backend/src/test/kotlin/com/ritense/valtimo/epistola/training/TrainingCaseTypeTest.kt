@@ -3,12 +3,12 @@
 // SPDX-License-Identifier: EUPL-1.2
 package com.ritense.valtimo.epistola.training
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.ClassPathResource
 import org.w3c.dom.Element
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
@@ -32,8 +32,7 @@ class TrainingCaseTypeTest {
             properties
                 .path("aanvrager")
                 .path("properties")
-                .fieldNames()
-                .asSequence()
+                .propertyNames()
                 .toList(),
         ).containsExactly("naam", "adres")
         assertThat(properties.path("besluitdatum").path("format").asText()).isEqualTo("date")
@@ -51,7 +50,7 @@ class TrainingCaseTypeTest {
 
     @Test
     fun `Besluit versturen has no process link, the learner adds the generate action`() {
-        val linked = json("process-link/training-omgevingsvergunning.process-link.json").map { it.path("activityId").asText() }
+        val linked = json("process-link/training-omgevingsvergunning.process-link.json").values().map { it.path("activityId").asText() }
         assertThat(element("besluit-versturen").getAttribute("name")).isEqualTo("Besluit versturen")
         assertThat(linked).doesNotContain("besluit-versturen")
         assertThat(linked).contains("haal-brief-op", "brief-bekijken", "brief-controleren", "startEvent")

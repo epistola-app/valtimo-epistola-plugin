@@ -8,7 +8,6 @@ import app.epistola.valtimo.composer.ComposerConfigurationResolver
 import app.epistola.valtimo.composer.ComposerSubmissionListener
 import app.epistola.valtimo.composer.ComposerWriteBackService
 import app.epistola.valtimo.mapping.JsonataMappingService
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.JsonSchemaDocument
 import com.ritense.document.domain.impl.JsonSchemaDocumentDefinitionId
@@ -41,6 +40,7 @@ import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
+import tools.jackson.databind.ObjectMapper
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.Optional

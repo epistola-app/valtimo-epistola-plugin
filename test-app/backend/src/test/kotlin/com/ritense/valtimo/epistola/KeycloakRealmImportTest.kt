@@ -17,10 +17,10 @@
  */
 package com.ritense.valtimo.epistola
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.io.File
 
 /**
@@ -47,12 +47,18 @@ class KeycloakRealmImportTest {
     fun `every name and description fits the column Keycloak stores it in`() {
         val authored =
             buildList {
-                addAll(realm.path("roles").path("realm").map { "realm role" to it })
+                addAll(
+                    realm
+                        .path("roles")
+                        .path("realm")
+                        .values()
+                        .map { "realm role" to it },
+                )
                 realm.path("roles").path("client").properties().forEach { (client, roles) ->
-                    addAll(roles.map { "client role of $client" to it })
+                    addAll(roles.values().map { "client role of $client" to it })
                 }
-                addAll(realm.path("clients").map { "client" to it })
-                addAll(realm.path("groups").map { "group" to it })
+                addAll(realm.path("clients").values().map { "client" to it })
+                addAll(realm.path("groups").values().map { "group" to it })
             }
 
         assertThat(authored)
@@ -81,7 +87,12 @@ class KeycloakRealmImportTest {
     fun `the realm still declares the roles the test-app expects`() {
         // Guards the lookup above: a renamed or moved realm file would otherwise leave the
         // length check iterating over nothing and passing.
-        val roles = realm.path("roles").path("realm").map { it.path("name").asText() }
+        val roles =
+            realm
+                .path("roles")
+                .path("realm")
+                .values()
+                .map { it.path("name").asText() }
 
         assertThat(roles).contains("ROLE_USER", "ROLE_ADMIN", "ROLE_DEMO")
     }

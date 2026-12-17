@@ -21,21 +21,30 @@ import app.epistola.valtimo.expression.EpistolaExpressionFunction
 import app.epistola.valtimo.expression.ExpressionContext
 import app.epistola.valtimo.expression.ExpressionFunctionResultSchema
 import app.epistola.valtimo.expression.ExpressionFunctionSchemaResolver
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import tools.jackson.databind.ObjectMapper
 import java.util.ResourceBundle
 
 /**
- * The plugin shades json-schema-validator 2.x, while Valtimo (13.47+) ships 1.x unshaded. Both
- * copies must work on the one application classpath. This runs against the real test-app
- * classpath, where the plugin arrives as its shaded jar next to Valtimo's own validator.
+ * The plugin shades its own json-schema-validator, and Valtimo ships one unshaded (1.x from 13.47,
+ * 3.x from 13.58). Both copies must work on the one application classpath. This runs against the
+ * real test-app classpath, where the plugin arrives as its shaded jar next to Valtimo's own validator.
  */
 class ShadedJsonSchemaValidatorTest {
     @Test
     fun `leaves the host's own json-schema-validator in place`() {
-        // Valtimo's external-plugin module needs the 1.x API; 2.x removed this class.
-        Class.forName("com.networknt.schema.ValidationMessage")
+        // Valtimo's external-plugin module uses the unshaded copy, which must be Valtimo's own jar
+        // and not the plugin's: the plugin's classes live only under its relocated package.
+        val hosts = Class.forName("com.networknt.schema.SchemaRegistry")
+        val plugins = Class.forName("app.epistola.valtimo.shaded.networknt.schema.SchemaRegistry")
+
+        assertThat(
+            hosts.protectionDomain.codeSource.location
+                .toString(),
+        ).contains("json-schema-validator")
+        assertThat(plugins.protectionDomain.codeSource.location)
+            .isNotEqualTo(hosts.protectionDomain.codeSource.location)
     }
 
     @Test

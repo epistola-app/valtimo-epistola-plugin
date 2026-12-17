@@ -26,7 +26,6 @@ import app.epistola.valtimo.mapping.JsonataMappingService
 import app.epistola.valtimo.service.EpistolaService
 import app.epistola.valtimo.service.completion.EpistolaResultCollectorRunner
 import app.epistola.valtimo.service.download.DocumentStorageStrategy
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.document.service.DocumentService
 import com.ritense.valtimo.epistola.plugin.EpistolaPlugin
 import org.assertj.core.api.Assertions.assertThat
@@ -42,6 +41,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.operaton.bpm.engine.delegate.DelegateExecution
 import org.springframework.test.util.ReflectionTestUtils
+import tools.jackson.databind.ObjectMapper
 import java.util.EnumMap
 
 class GetCustomDataGenerationTest {

@@ -4,13 +4,13 @@
 
 package com.ritense.valtimo.delegate
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.valtimo.contract.annotation.ProcessBean
 import org.operaton.bpm.engine.delegate.DelegateExecution
 import org.operaton.bpm.engine.delegate.JavaDelegate
 import org.springframework.stereotype.Component
+import tools.jackson.core.JacksonException
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.ObjectMapper
 
 /**
  * Reads the bulk demo's `taxpayersJson` into the list its multi-instance iterates (`taxpayers`),
@@ -38,7 +38,7 @@ class ParseTaxpayersDelegate(
         val taxpayers =
             try {
                 objectMapper.readValue(json, LIST_OF_MAPS)
-            } catch (e: JsonProcessingException) {
+            } catch (e: JacksonException) {
                 // Not the parser's message: it quotes the input, which names people.
                 throw IllegalArgumentException("Process variable '$SOURCE' is not a JSON array of objects (${e.javaClass.simpleName})")
             }
