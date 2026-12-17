@@ -163,12 +163,12 @@ docker/            # Docker compose for local dependencies
   `oldestSupportedServerTest` runs the mock-server test against the oldest contract a supported
   Suite serves (2.0.0); it is part of `check`/`build`, not `test`.
 - **Valtimo 13.58 is Spring Boot 4 / Jackson 3 / Operaton 2**, and three traps follow from it:
-  - **The Epistola client is built for Spring 6** (`client-spring3-restclient`). On Spring 7,
-    Spring's default Jackson 3 converter sits ahead of the client's own and wins, writing unset
-    fields as `null` (which the contract reads as values). `EpistolaApiClientFactory` removes it;
-    keep every client going through that factory. Problem extensions arrive as Scala collections
-    (Operaton 2 brings jackson-module-scala and the client's `Serializer` registers every module),
-    so read them through `ProblemExtensions.asJava`.
+  - **The Epistola client must be `client-spring4-restclient`**, the contract's Spring 7 /
+    Jackson 3 build. The Spring 6 build (`client-spring3-restclient`) compiles and starts here but
+    misbehaves: Spring's own Jackson 3 converter sits ahead of the client's and writes unset fields
+    as `null` (the contract reads `"registry": null` as a blank name), and its `Serializer`
+    registers every Jackson module, so Operaton 2's Scala module turns problem extensions into
+    Scala collections. `EpistolaApiClientFactoryJsonTest` fails on the first.
   - **Jackson 3 accessors are strict**: `asText()` on an object or array, `textValue()` on a
     non-string and `asInt()` on non-numeric text throw instead of defaulting. Guard with a type
     check or use the defaulting form (`asText("")`).

@@ -1,7 +1,7 @@
 [versions]
 # Dependencies
 valtimo = "13.58.0.RELEASE"
-epistola-client = "2.0.0"
+epistola-client = "2.1.2-local"
 lombok = "1.18.48"
 # From 0.9.11 jsonata-java traces evaluation through java.util.logging at FINE, values included
 # ("variable name=data val={…}"), and Spring Boot's JUL bridge turns DEBUG on the root or on
@@ -39,7 +39,7 @@ shadow = "9.6.1"
 
 [libraries]
 # Epistola
-epistola-client = { module = "app.epistola.contract:client-spring3-restclient", version.ref = "epistola-client" }
+epistola-client = { module = "app.epistola.contract:client-spring4-restclient", version.ref = "epistola-client" }
 # Test only: Epistola's own rich-text schemas, at the contract version the client is pinned to.
 epistola-catalog = { module = "app.epistola.contract:epistola-catalog", version.ref = "epistola-client" }
 

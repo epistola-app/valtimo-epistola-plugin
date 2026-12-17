@@ -27,12 +27,9 @@ import app.epistola.client.api.TemplatesApi;
 import app.epistola.client.api.VariantsApi;
 import app.epistola.client.identity.ClientIdentity;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.converter.HttpMessageConverter;
-import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
-import java.util.List;
 
 /**
  * Factory for creating Epistola API clients with custom configuration.
@@ -166,28 +163,11 @@ public class EpistolaApiClientFactory {
     private RestClient buildRestClient(String baseUrl, String apiKey, boolean withReadTimeout) {
         // A null read timeout leaves reads uncapped, which is what streaming/large/long
         // operations need; short API calls pass true to cap it.
-        RestClient client = EpistolaClient.INSTANCE.builder(baseUrl, apiKey)
+        return EpistolaClient.INSTANCE.builder(baseUrl, apiKey)
                 .identity(identity)
                 .connectTimeout(connectTimeout)
                 .readTimeout(withReadTimeout ? readTimeout : null)
                 .build();
-        return client.mutate().messageConverters(EpistolaApiClientFactory::preferContractJson).build();
-    }
-
-    /**
-     * Leaves JSON to the contract client's own converter.
-     *
-     * <p>The client ({@code client-spring3-restclient}) adds its Jackson 2 converter, which omits
-     * nulls and reads an unknown enum value as the default, and removes Spring's Jackson 2 one. On
-     * Spring Framework 7 (Valtimo 13.58 and later) Spring's default is Jackson 3's converter
-     * instead, which the client does not remove and which sits ahead of the client's, so it wrote
-     * every request: with nulls, which the contract reads as values ({@code "registry": null} is a
-     * blank registry name, and the generate request was refused). Removing it puts the client's
-     * converter back in charge. Drop this once the contract ships a client built for Spring 7.
-     */
-    @SuppressWarnings("removal")
-    static void preferContractJson(List<HttpMessageConverter<?>> converters) {
-        converters.removeIf(converter -> converter instanceof JacksonJsonHttpMessageConverter);
     }
 
     /**

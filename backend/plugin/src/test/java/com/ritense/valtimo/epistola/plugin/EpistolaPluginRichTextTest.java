@@ -83,7 +83,7 @@ class EpistolaPluginRichTextTest {
         when(factory.createGenerationApi(anyString(), anyString())).thenReturn(generationApi);
         when(generationApi.generateDocument(any(), any())).thenReturn(new GenerationJobResponse(
                 UUID.randomUUID(), GenerationJobStatus.pending, GenerationJobType.single, 1,
-                OffsetDateTime.now()));
+                OffsetDateTime.now(), null, null));
         when(jsonataMappingService.evaluate(any())).thenReturn(Map.of("toelichting", HTML));
         when(jsonataMappingService.evaluateScalar(any())).thenReturn("besluit.pdf");
     }

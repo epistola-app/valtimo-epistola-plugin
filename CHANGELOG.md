@@ -20,12 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   upgrade guide lists (Liquibase 4.33.0, Hibernate, Tomcat): Boot 4.1's own otherwise win, and
   Liquibase 5 is a licence change.
 
-  Three things 13.58 would otherwise break are handled, each with a test: requests to Epistola
-  are written by the Epistola client's own JSON converter again (Spring's Jackson 3 one sent unset
-  fields as `null`, and Epistola refused `"registry": null` as a blank registry name); the details
-  of a refusal, such as the field a template refused, are read as plain collections (Operaton 2
-  brings Jackson's Scala module, which the Epistola client registers); and a case schema with a
-  union `"type"` still gives variable suggestions (Jackson 3 refuses to read a list as text).
+  The Epistola client is now the contract's build for Spring 7 and Jackson 3,
+  `client-spring4-restclient` 2.1.2 (was `client-spring3-restclient` 2.0.0). The Spring 6 build
+  misbehaved on 13.58: Spring's own JSON converter wrote requests, sending unset fields as `null`,
+  and Epistola refused `"registry": null` as a blank registry name; and Operaton 2's Scala module
+  turned the details of a refusal, such as the field a template refused, into collections the
+  plugin could not read. It still works with every Epistola Suite 2.x, tested against the oldest
+  (contract 2.0.0). The admin page now shows a Suite on contract 2.0 as a minor version behind the
+  plugin's 2.1, with a warning; nothing the plugin uses needs 2.1.
+
+  A case schema with a union `"type"` still gives variable suggestions (Jackson 3 refuses to read a
+  list as text), with a test.
 
 - **json-schema-validator 3.0.9** (was 2.0.8), which checks a custom function's result schema:
   the release built on Jackson 3. It stays bundled under the plugin's own package.

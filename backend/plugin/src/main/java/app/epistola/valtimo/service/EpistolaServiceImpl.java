@@ -18,7 +18,6 @@
 package app.epistola.valtimo.service;
 
 import app.epistola.valtimo.client.EpistolaApiClientFactory;
-import app.epistola.valtimo.client.ProblemExtensions;
 import app.epistola.valtimo.domain.AttributeDefinition;
 import app.epistola.valtimo.domain.CatalogInfo;
 import app.epistola.valtimo.domain.CatalogReleases;
@@ -1057,7 +1056,8 @@ public class EpistolaServiceImpl implements EpistolaService {
                     environmentId,
                     filename,
                     correlationId,
-                    routingKey          // routes the result back to the submitting collector node
+                    routingKey,         // routes the result back to the submitting collector node
+                    null                // interactive: not used, the letter is generated as submitted
             );
 
             GenerationJobResponse response = generationApi.generateDocument(tenantId, request);
@@ -1478,7 +1478,7 @@ public class EpistolaServiceImpl implements EpistolaService {
                     problem,
                     problem.getProblemStatus(),
                     problem.getType().toString(),
-                    ProblemExtensions.asJava(problem.getExtensions()));
+                    problem.getExtensions());
         }
         if (cause instanceof RestClientResponseException response) {
             return new EpistolaApiException(

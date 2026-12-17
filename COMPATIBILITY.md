@@ -63,6 +63,7 @@ is rejected with RFC-9457 `400 catalog-schema-too-old`.
 
 | Plugin build  | Contract client (`client-spring3-restclient`) | Bundled catalog wire schema           | Compatible Epistola Suite                                           |
 | ------------- | --------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------- |
+| next          | `client-spring4-restclient` `2.1.2`           | `4` (imported under `local/<tenant>`) | `>= 2.0.0, < 3`; **no 1.x**                                         |
 | 1.0.2         | `2.0.0`                                       | `4` (imported under `local/<tenant>`) | `>= 2.0.0, < 3`; **no 1.x**                                         |
 | 1.0.1 (1.0.0) | `2.0.0`                                       | `4` (imported under `local/<tenant>`) | `>= 2.0.0, < 3`; **no 1.x**                                         |
 | 1.0.0-beta.1  | `2.0.0-beta.2`                                | `4` (imported under `local/<tenant>`) | a Suite serving contract `2.0.0-beta.2` (a pre-release); **no 1.x** |

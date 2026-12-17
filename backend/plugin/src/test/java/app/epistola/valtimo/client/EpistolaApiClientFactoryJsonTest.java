@@ -33,15 +33,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * A request leaves in the contract client's JSON, not Spring's default.
  *
- * <p>On Spring Framework 7 Spring's default JSON converter is Jackson 3's, ahead of the contract
- * client's own; left there, it wrote {@code "registry": null}, which the contract reads as a blank
- * registry name, and the generate request was refused.
+ * <p>Spring's default JSON converter writes a field the request left unset as {@code null}, and the
+ * contract reads {@code "registry": null} as a blank registry name: the generate request was
+ * refused. {@code client-spring4-restclient} installs its own converter in its place; the Spring 6
+ * build of the client did not, on Spring 7.
  */
 class EpistolaApiClientFactoryJsonTest {
 
     private final GenerateDocumentRequest request = new GenerateDocumentRequest(
             "acme", "letters", "invoice", Map.of("name", "x"),
-            null, "english", null, null, "production", null, null, null);
+            null, "english", null, null, "production", null, null, null, null);
 
     @Test
     void omitsTheFieldsARequestLeavesUnset() {
@@ -54,7 +55,7 @@ class EpistolaApiClientFactoryJsonTest {
 
     @Test
     void springsDefaultWouldSendThemAsNull() {
-        // The precondition: without the factory's correction, Spring's default writes the body.
+        // The precondition: without the contract client's converter, Spring's default writes the body.
         RestClient uncorrected = RestClient.builder()
                 .messageConverters(converters -> assertThat(converters)
                         .anyMatch(JacksonJsonHttpMessageConverter.class::isInstance))

@@ -243,8 +243,13 @@ tasks.processTestResources {
 tasks.test {
     // Don't fail if there are no tests yet
     failOnNoDiscoveredTests.set(false)
-    // The mock-server integration test runs against the contract the client is pinned to.
-    systemProperty("epistola.mock-server.version", libs.versions.epistola.client.get())
+    // The mock-server integration test runs against the contract the client is pinned to. A client
+    // built locally, ahead of its release, has no image yet: -Pepistola.mockServerVersion names the
+    // released contract to run it against instead.
+    systemProperty(
+        "epistola.mock-server.version",
+        providers.gradleProperty("epistola.mockServerVersion").getOrElse(libs.versions.epistola.client.get()),
+    )
     // ShadedJarHostBoundaryTest reads the shaded jar: relocation can rewrite a call into Valtimo to a
     // signature Valtimo does not have, which only the relocated bytecode shows.
     dependsOn(tasks.shadowJar)

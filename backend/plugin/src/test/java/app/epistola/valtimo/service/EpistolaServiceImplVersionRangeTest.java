@@ -183,7 +183,7 @@ class EpistolaServiceImplVersionRangeTest {
         when(factory.createGenerationApi(anyString(), anyString())).thenReturn(generationApi);
         when(generationApi.generateDocument(eq(TENANT), any())).thenReturn(new GenerationJobResponse(
                 UUID.randomUUID(), GenerationJobStatus.pending, GenerationJobType.single, 1,
-                OffsetDateTime.now()));
+                OffsetDateTime.now(), null, null));
 
         service.submitGenerationJob(BASE_URL, API_KEY, TENANT, CATALOG, "besluit", null, null, ENV, " ^1.4.0 ",
                 Map.of(), FileFormat.PDF, "besluit.pdf", null, null);
