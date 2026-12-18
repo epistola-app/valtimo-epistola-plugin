@@ -29,6 +29,22 @@ dependencies {
 
 Releases are published to [Maven Central](https://central.sonatype.com/artifact/app.epistola.valtimo/epistola-plugin). Use the current Maven Central version shown in the badge above; the [Maven metadata](https://repo1.maven.org/maven2/app/epistola/valtimo/epistola-plugin/maven-metadata.xml) is authoritative if the search index lags behind.
 
+A pre-release (alpha, beta, release candidate) is not on Maven Central: its backend is on GitHub Packages, which needs a GitHub token with `read:packages`, also for public packages:
+
+```kotlin
+repositories {
+    maven {
+        url = uri("https://maven.pkg.github.com/epistola-app/valtimo-epistola-plugin")
+        credentials {
+            username = providers.gradleProperty("gpr.user").get()
+            password = providers.gradleProperty("gpr.key").get()
+        }
+    }
+}
+```
+
+Its frontend is on npm as usual, under the pre-release's dist-tag (`npm install @epistola.app/valtimo-plugin@beta`).
+
 The plugin auto-configures itself via Spring Boot. Set `epistola.enabled=false` to disable globally — see [Required configuration](#required-configuration) for the full property tree.
 
 The plugin needs to know where to reach the Epistola server (see [Running the Epistola server](#running-the-epistola-server) for how to start one):
