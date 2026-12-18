@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0-rc.1] - 2026-12-18
+
 ### Changed
 
 - **Requires Valtimo 13.58.0 or later, and runs on it.** Valtimo 13.58 moved to Spring Boot 4,
