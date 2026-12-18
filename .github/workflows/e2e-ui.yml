@@ -91,6 +91,10 @@ jobs:
           exit 1
 
       - name: Start the Valtimo backend
+        env:
+          # Gradle reads the contract's GitHub Packages with it (build.gradle.kts), where a contract
+          # release sits until Maven Central has it.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           nohup ./gradlew :test-app:backend:bootRun --args='--spring.profiles.active=dev' \
             > backend.log 2>&1 &
