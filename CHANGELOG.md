@@ -34,11 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **json-schema-validator 3.0.9** (was 2.0.8), which checks a custom function's result schema:
   the release built on Jackson 3. It stays bundled under the plugin's own package.
-- **Built and tested against Valtimo 13.57.0** (was 13.56.0), backend and frontend. 13.57 changes
-  how external plugins' host addresses are allowed (with a security fix there), lets a timer-started
-  process create its case, and fixes the team name in the case log. None of it touches what the
-  plugin uses, and Spring Boot, Angular, Carbon, Form.io and every third-party version are
-  identical to 13.56.0. The supported range stays `>=13.21.0, <14`.
 - **semver4j 6.2.0** (was 6.1.0), which reads a generate link's version range. It stays bundled
   under the plugin's own package, so Valtimo keeps its own copy.
 - **JSONata 2.3.3** (was 2.3.0) in the configurators, for checking and evaluating mappings in the
