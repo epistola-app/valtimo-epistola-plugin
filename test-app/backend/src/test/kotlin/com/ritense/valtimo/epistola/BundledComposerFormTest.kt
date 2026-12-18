@@ -4,11 +4,11 @@
 package com.ritense.valtimo.epistola
 
 import app.epistola.valtimo.composer.ComposerSchema
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 
 /**
  * Guards the shape of every bundled letter composer.
@@ -81,7 +81,7 @@ class BundledComposerFormTest {
             form.path("components").composers().forEach { composer ->
                 val writeBack = composer.path(ComposerSchema.COMPONENT_NAMESPACE).path("writeBack")
                 if (!writeBack.isObject) return@forEach
-                writeBack.fields().forEach { (destination, expression) ->
+                writeBack.properties().forEach { (destination, expression) ->
                     val where = "$destination on ${composer.path("key").asText()} in ${resource.description}"
                     assertThat(destination)
                         .describedAs("destination of %s", where)

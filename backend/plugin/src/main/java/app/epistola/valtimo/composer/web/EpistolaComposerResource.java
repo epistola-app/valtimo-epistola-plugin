@@ -24,7 +24,7 @@ import app.epistola.valtimo.composer.LetterComposerService;
 import app.epistola.valtimo.composer.LetterComposerService.ComposerContext;
 import app.epistola.valtimo.composer.LetterComposerService.PreparedLetter;
 import app.epistola.valtimo.web.rest.StartEventAuthorization;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.authorization.request.EntityAuthorizationRequest;
 import com.ritense.valtimo.operaton.domain.OperatonTask;

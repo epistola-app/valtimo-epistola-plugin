@@ -17,7 +17,7 @@
  */
 package app.epistola.valtimo.composer;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -59,7 +59,7 @@ public final class ComposerParser {
             return;
         }
         for (JsonNode component : components) {
-            if (COMPOSER_COMPONENT_TYPE.equals(component.path("type").asText())) {
+            if (COMPOSER_COMPONENT_TYPE.equals(component.path("type").asText(""))) {
                 LetterComposerConfiguration configuration = parse(component);
                 if (configuration != null) {
                     into.add(configuration);
@@ -201,9 +201,7 @@ public final class ComposerParser {
         }
         Map<String, String> writeBack = new java.util.LinkedHashMap<>();
         int dropped = 0;
-        var fields = declared.fields();
-        while (fields.hasNext()) {
-            var entry = fields.next();
+        for (var entry : declared.properties()) {
             String destination = entry.getKey() == null ? null : entry.getKey().trim();
             String expression = text(entry.getValue());
             if (destination == null || destination.isEmpty() || expression == null

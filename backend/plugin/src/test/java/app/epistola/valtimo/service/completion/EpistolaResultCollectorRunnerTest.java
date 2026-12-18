@@ -167,7 +167,10 @@ class EpistolaResultCollectorRunnerTest {
                 /* contentType */ null,
                 /* sizeBytes */ null,
                 error,
-                /* completedAt */ null
+                /* completedAt */ null,
+                /* cancelReason */ null,
+                /* data */ null,
+                /* editedFields */ null
         );
     }
 }

@@ -1056,7 +1056,8 @@ public class EpistolaServiceImpl implements EpistolaService {
                     environmentId,
                     filename,
                     correlationId,
-                    routingKey          // routes the result back to the submitting collector node
+                    routingKey,         // routes the result back to the submitting collector node
+                    null                // interactive: not used, the letter is generated as submitted
             );
 
             GenerationJobResponse response = generationApi.generateDocument(tenantId, request);

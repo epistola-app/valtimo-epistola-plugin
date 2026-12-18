@@ -83,7 +83,7 @@ class EpistolaPluginResourceDocumentDownloadTest {
         var previewService = mock(app.epistola.valtimo.service.preview.PreviewService.class);
         var jsonataMappingService = mock(app.epistola.valtimo.mapping.JsonataMappingService.class);
         var documentService = mock(com.ritense.document.service.DocumentService.class);
-        var objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var objectMapper = new tools.jackson.databind.ObjectMapper();
 
         task = mock(OperatonTask.class);
         when(task.getProcessInstanceId()).thenReturn(PROCESS_INSTANCE_ID);

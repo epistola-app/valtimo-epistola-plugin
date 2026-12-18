@@ -25,11 +25,10 @@ import app.epistola.valtimo.service.suggestion.VariableSuggestionService;
 import app.epistola.valtimo.web.rest.dto.JsonataValidationResult;
 import app.epistola.valtimo.web.rest.dto.ProcessLinkMappingResponse;
 import app.epistola.valtimo.web.rest.dto.ValidateJsonataRequest;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
@@ -89,7 +88,7 @@ class EpistolaToolingResourceValidateJsonataTest {
                 List.of(new ExpressionFunctionInfo.OverloadInfo(
                         List.of(),
                         "Map",
-                        new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode().put("type", "object"),
+                        new tools.jackson.databind.ObjectMapper().createObjectNode().put("type", "object"),
                         null
                 ))
         );
@@ -101,7 +100,7 @@ class EpistolaToolingResourceValidateJsonataTest {
         when(registry.listFunctions()).thenReturn(List.of(expected));
 
         var mockMvc = MockMvcBuilders.standaloneSetup(resource)
-                .setMessageConverters(new MappingJackson2HttpMessageConverter(new ObjectMapper()))
+                .setMessageConverters(new JacksonJsonHttpMessageConverter())
                 .build();
 
         mockMvc.perform(get("/api/v1/plugin/epistola/expression-functions"))

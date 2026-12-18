@@ -34,7 +34,7 @@ import app.epistola.valtimo.richtext.RichTextValues;
 import app.epistola.valtimo.service.EpistolaServiceImpl;
 import app.epistola.valtimo.service.completion.EpistolaResultCollectorRunner;
 import app.epistola.valtimo.service.download.DocumentStorageStrategy;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.document.service.DocumentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,7 +83,7 @@ class EpistolaPluginRichTextTest {
         when(factory.createGenerationApi(anyString(), anyString())).thenReturn(generationApi);
         when(generationApi.generateDocument(any(), any())).thenReturn(new GenerationJobResponse(
                 UUID.randomUUID(), GenerationJobStatus.pending, GenerationJobType.single, 1,
-                OffsetDateTime.now()));
+                OffsetDateTime.now(), null, null));
         when(jsonataMappingService.evaluate(any())).thenReturn(Map.of("toelichting", HTML));
         when(jsonataMappingService.evaluateScalar(any())).thenReturn("besluit.pdf");
     }

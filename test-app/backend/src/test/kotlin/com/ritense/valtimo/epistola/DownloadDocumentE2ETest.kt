@@ -8,7 +8,6 @@ import app.epistola.valtimo.domain.DocumentStorageTarget
 import app.epistola.valtimo.service.EpistolaService
 import app.epistola.valtimo.service.completion.EpistolaMessageCorrelationService
 import app.epistola.valtimo.service.download.DocumentStorageStrategy
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.request.NewDocumentRequest
 import com.ritense.document.service.DocumentService
@@ -55,6 +54,7 @@ import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
+import tools.jackson.databind.ObjectMapper
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -457,7 +457,7 @@ class DownloadDocumentE2ETest {
                         .orElseThrow()
                 }
             val pi = runtimeService.startProcessInstanceByKey(USER_TASK_PROCESS_KEY, document.id().toString())
-            val task = engineTaskService.createTaskQuery().processInstanceId(pi.id).singleResult()
+            val task = engineTaskService.createTaskQuery().processInstanceId(pi.id).singleResult()!!
             assertThat(task).isNotNull
 
             val resolved =

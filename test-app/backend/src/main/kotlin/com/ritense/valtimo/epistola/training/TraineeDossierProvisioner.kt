@@ -5,8 +5,6 @@
 package com.ritense.valtimo.epistola.training
 
 import app.epistola.valtimo.deploy.EpistolaCatalogSyncService
-import com.fasterxml.jackson.databind.node.JsonNodeFactory
-import com.fasterxml.jackson.databind.node.ObjectNode
 import com.ritense.case.service.CaseDefinitionService
 import com.ritense.case_.repository.CaseDefinitionRepository
 import com.ritense.exporter.ExportService
@@ -15,6 +13,8 @@ import com.ritense.importer.ImportService
 import com.ritense.plugin.service.PluginService
 import com.ritense.valtimo.contract.case_.CaseDefinitionId
 import io.github.oshai.kotlinlogging.KotlinLogging
+import tools.jackson.databind.node.JsonNodeFactory
+import tools.jackson.databind.node.ObjectNode
 import java.io.ByteArrayInputStream
 
 /**

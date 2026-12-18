@@ -146,7 +146,7 @@ private fun Jwt.toAuthenticationToken(): AbstractAuthenticationToken {
     val principal =
         getClaimAsString("email")
             ?: getClaimAsString("preferred_username")
-            ?: subject
+            ?: requireNotNull(subject) { "The token carries no email, preferred_username or subject" }
 
     return JwtAuthenticationToken(this, authorities, principal)
 }

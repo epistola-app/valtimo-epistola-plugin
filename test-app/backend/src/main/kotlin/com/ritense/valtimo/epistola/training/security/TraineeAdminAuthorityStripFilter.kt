@@ -73,7 +73,7 @@ class TraineeAdminAuthorityStripFilter : OncePerRequestFilter() {
                     is JwtAuthenticationToken -> JwtAuthenticationToken(authentication.token, authorities, authentication.name)
                     else ->
                         UsernamePasswordAuthenticationToken.authenticated(
-                            authentication.principal,
+                            requireNotNull(authentication.principal) { "An authenticated token without a principal" },
                             authentication.credentials,
                             authorities,
                         )

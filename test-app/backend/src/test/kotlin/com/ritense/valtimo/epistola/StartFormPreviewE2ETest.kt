@@ -7,7 +7,6 @@ package com.ritense.valtimo.epistola
 import app.epistola.valtimo.service.EpistolaService
 import app.epistola.valtimo.web.rest.EpistolaGenerationResource
 import app.epistola.valtimo.web.rest.dto.StartPreviewRequest
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -27,6 +26,7 @@ import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
+import tools.jackson.databind.ObjectMapper
 import java.io.ByteArrayInputStream
 import java.time.Duration
 

@@ -46,7 +46,8 @@ dependencyManagement {
 //
 // TODO: drop the shading (back to a plain `implementation` dependency) once the Valtimo floor in
 //  COMPATIBILITY.md ships a json-schema-validator whose API matches ours (2.x or later), or no
-//  longer ships it at all. Check with:
+//  longer ships it at all. That floor is now 13.58.0, which ships 3.0.9, the version shaded here;
+//  dropping it also drops the relocated message bundle. Check with:
 //  ./gradlew :test-app:backend:dependencyInsight --dependency json-schema-validator --configuration runtimeClasspath
 val shaded: Configuration by configurations.creating
 configurations {
@@ -100,7 +101,7 @@ dependencies {
     compileOnly(libs.valtimo.form.flow)
     compileOnly(libs.valtimo.importer)
     compileOnly(libs.valtimo.temporary.resource.storage)
-    compileOnly(libs.spring.boot.starter.aop)
+    compileOnly(libs.spring.boot.starter.aspectj)
     compileOnly(libs.spring.boot.starter.security)
 
     // Lombok
@@ -186,7 +187,8 @@ tasks.shadowJar {
         // Bundle only the validator, its date-time library and semver4j; Jackson and SnakeYAML come
         // from the host. semver4j's JSpecify nullness annotations are not needed at runtime.
         exclude(dependency("com.fasterxml.jackson.core:.*"))
-        exclude(dependency("com.fasterxml.jackson.dataformat:.*"))
+        exclude(dependency("tools.jackson.core:.*"))
+        exclude(dependency("tools.jackson.dataformat:.*"))
         exclude(dependency("org.yaml:.*"))
         exclude(dependency("org.jspecify:.*"))
     }
@@ -241,8 +243,13 @@ tasks.processTestResources {
 tasks.test {
     // Don't fail if there are no tests yet
     failOnNoDiscoveredTests.set(false)
-    // The mock-server integration test runs against the contract the client is pinned to.
-    systemProperty("epistola.mock-server.version", libs.versions.epistola.client.get())
+    // The mock-server integration test runs against the contract the client is pinned to. A client
+    // built locally, ahead of its release, has no image yet: -Pepistola.mockServerVersion names the
+    // released contract to run it against instead.
+    systemProperty(
+        "epistola.mock-server.version",
+        providers.gradleProperty("epistola.mockServerVersion").getOrElse(libs.versions.epistola.client.get()),
+    )
     // ShadedJarHostBoundaryTest reads the shaded jar: relocation can rewrite a call into Valtimo to a
     // signature Valtimo does not have, which only the relocated bytecode shows.
     dependsOn(tasks.shadowJar)

@@ -5,7 +5,6 @@
 package com.ritense.valtimo.epistola
 
 import app.epistola.valtimo.service.EpistolaService
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.request.NewDocumentRequest
 import com.ritense.document.service.DocumentService
@@ -29,6 +28,7 @@ import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
+import tools.jackson.databind.ObjectMapper
 import java.time.Duration
 import java.util.UUID
 
@@ -156,7 +156,7 @@ class FormFlowTransitionE2ETest {
             .createTaskQuery()
             .processInstanceId(processInstanceId)
             .list()
-            .map { it.taskDefinitionKey }
+            .map { it.taskDefinitionKey!! }
 
     private fun openFormFlow(processInstanceId: String): String {
         val task =
@@ -164,7 +164,7 @@ class FormFlowTransitionE2ETest {
                 .createTaskQuery()
                 .processInstanceId(processInstanceId)
                 .taskDefinitionKey(GENERATE_LETTER_TASK)
-                .singleResult()
+                .singleResult()!!
         val result = runWithoutAuthorization { processLinkActivityService.openTask(UUID.fromString(task.id)) }
         val properties = result.properties as FormFlowTaskOpenResultProperties
         return properties.formFlowInstanceId.toString()

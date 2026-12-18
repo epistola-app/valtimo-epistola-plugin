@@ -140,7 +140,7 @@ public class EpistolaCatchEventLinkResolver {
         if (props == null || !props.hasNonNull(RESULT_PROCESS_VARIABLE_PROPERTY)) {
             return null;
         }
-        String value = props.get(RESULT_PROCESS_VARIABLE_PROPERTY).asText();
+        String value = props.get(RESULT_PROCESS_VARIABLE_PROPERTY).asText("");
         return value.isBlank() ? null : value;
     }
 }

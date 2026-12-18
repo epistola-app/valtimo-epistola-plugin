@@ -17,7 +17,7 @@
  */
 package app.epistola.valtimo.web.rest.dto;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Export format for a single process link, matching Valtimo's .process-link.json auto-deploy format.

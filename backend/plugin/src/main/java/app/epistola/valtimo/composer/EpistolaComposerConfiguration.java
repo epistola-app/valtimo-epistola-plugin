@@ -23,7 +23,7 @@ import app.epistola.valtimo.mapping.JsonataMappingService;
 import app.epistola.valtimo.service.EpistolaService;
 import app.epistola.valtimo.service.form.FormioFormGenerator;
 import app.epistola.valtimo.web.rest.StartEventAuthorization;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.ritense.authorization.AuthorizationService;
 import com.ritense.document.service.DocumentService;
 import com.ritense.form.repository.FormDefinitionRepository;
@@ -95,7 +95,7 @@ public class EpistolaComposerConfiguration {
     public ComposerStartFormWriteBackAspect composerStartFormWriteBackAspect(
             ComposerWriteBackService composerWriteBackService,
             ComposerConfigurationResolver composerConfigurationResolver,
-            com.fasterxml.jackson.databind.ObjectMapper objectMapper
+            tools.jackson.databind.ObjectMapper objectMapper
     ) {
         return new ComposerStartFormWriteBackAspect(
                 composerWriteBackService, composerConfigurationResolver, objectMapper);
@@ -135,7 +135,7 @@ public class EpistolaComposerConfiguration {
             com.ritense.document.service.DocumentService documentService,
             app.epistola.valtimo.mapping.JsonataMappingService jsonataMappingService,
             com.ritense.valueresolver.ValueResolverService valueResolverService,
-            com.fasterxml.jackson.databind.ObjectMapper objectMapper
+            tools.jackson.databind.ObjectMapper objectMapper
     ) {
         return new ComposerWriteBackService(
                 composerConfigurationResolver,

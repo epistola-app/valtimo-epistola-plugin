@@ -18,11 +18,11 @@
 package com.ritense.valtimo.epistola
 
 import app.epistola.valtimo.action.generate.GenerateDocumentActionConfigurationRegistry
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 
 /**
  * Prevents bundled demo process links from silently falling back to deprecated v0 semantics.

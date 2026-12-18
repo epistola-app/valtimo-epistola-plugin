@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Requires Valtimo 13.58.0 or later, and runs on it.** Valtimo 13.58 moved to Spring Boot 4,
+  Spring Framework 7, Jackson 3 and Operaton 2 in a minor release, and the interfaces the plugin
+  implements and calls now take Jackson 3 types, so a plugin built for 13.57 cannot load on 13.58
+  and this one cannot load on 13.57 or earlier. Stay on the previous release until the host is on
+  13.58; the frontend package now declares `@valtimo/* >=13.58.0 <14`, so npm says so too. Nothing
+  else changes for an installation: plugin actions, properties, process links, endpoints, Form.io
+  components and what the plugin stores on cases and process variables are as they were. If your
+  application uses Spring's dependency-management Gradle plugin, set the versions Valtimo's 13.58
+  upgrade guide lists (Liquibase 4.33.0, Hibernate, Tomcat): Boot 4.1's own otherwise win, and
+  Liquibase 5 is a licence change.
+
+  The Epistola client is now the contract's build for Spring 7 and Jackson 3,
+  `client-spring4-restclient` 2.1.2 (was `client-spring3-restclient` 2.0.0). The Spring 6 build
+  misbehaved on 13.58: Spring's own JSON converter wrote requests, sending unset fields as `null`,
+  and Epistola refused `"registry": null` as a blank registry name; and Operaton 2's Scala module
+  turned the details of a refusal, such as the field a template refused, into collections the
+  plugin could not read. It still works with every Epistola Suite 2.x, tested against the oldest
+  (contract 2.0.0). The admin page now shows a Suite on contract 2.0 as a minor version behind the
+  plugin's 2.1, with a warning; nothing the plugin uses needs 2.1.
+
+  A case schema with a union `"type"` still gives variable suggestions (Jackson 3 refuses to read a
+  list as text), with a test.
+
+- **json-schema-validator 3.0.9** (was 2.0.8), which checks a custom function's result schema:
+  the release built on Jackson 3. It stays bundled under the plugin's own package.
 - **Built and tested against Valtimo 13.57.0** (was 13.56.0), backend and frontend. 13.57 changes
   how external plugins' host addresses are allowed (with a security fix there), lets a timer-started
   process create its case, and fixes the team name in the case log. None of it touches what the

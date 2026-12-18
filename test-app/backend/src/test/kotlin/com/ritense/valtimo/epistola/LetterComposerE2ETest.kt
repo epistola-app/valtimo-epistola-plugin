@@ -11,7 +11,6 @@ import app.epistola.valtimo.domain.SimpleMappingSupport
 import app.epistola.valtimo.domain.TemplateDetails
 import app.epistola.valtimo.schema.JsonSchemaMappingAnalyzer
 import app.epistola.valtimo.service.EpistolaService
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ritense.authorization.AuthorizationContext.Companion.runWithoutAuthorization
 import com.ritense.document.domain.impl.JsonSchemaDocumentId
 import com.ritense.document.domain.impl.request.NewDocumentRequest
@@ -41,6 +40,7 @@ import org.testcontainers.containers.GenericContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
+import tools.jackson.databind.ObjectMapper
 import java.time.Duration
 
 /**
@@ -138,7 +138,12 @@ class LetterComposerE2ETest {
 
         val prepared = runWithoutAuthorization { letterComposerService.prepare(context, null, DECISION) }
 
-        val asked = prepared.form().path("components").map { it.path("key").asText() }
+        val asked =
+            prepared
+                .form()
+                .path("components")
+                .values()
+                .map { it.path("key").asText() }
         assertThat(asked)
             .describedAs("the case knows the objector and the original decision, but not the ruling")
             .containsExactlyInAnyOrder("decisionType", "decision", "motivation")
@@ -188,7 +193,7 @@ class LetterComposerE2ETest {
                 .createTaskQuery()
                 .processInstanceId(context.processInstanceId())
                 .taskDefinitionKey(CHOOSE_LETTER_TASK)
-                .singleResult()
+                .singleResult()!!
         runWithoutAuthorization { engineTaskService.complete(task.id) }
 
         // The generate step is asyncBefore — a refusal raises an incident only from a job of its own
@@ -266,7 +271,7 @@ class LetterComposerE2ETest {
                 .createTaskQuery()
                 .processInstanceId(context.processInstanceId())
                 .taskDefinitionKey(CHOOSE_LETTER_TASK)
-                .singleResult()
+                .singleResult()!!
         runWithoutAuthorization { engineTaskService.complete(task.id) }
 
         val written =
@@ -332,7 +337,7 @@ class LetterComposerE2ETest {
                 .createTaskQuery()
                 .processInstanceId(processInstance.id)
                 .taskDefinitionKey(CHOOSE_LETTER_TASK)
-                .singleResult()
+                .singleResult()!!
         assertThat(task).describedAs("the process must wait on the choose-letter task").isNotNull()
 
         return ComposerContext(

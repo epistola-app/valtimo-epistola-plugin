@@ -15,7 +15,7 @@ import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.web.access.intercept.AuthorizationFilter
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern
 
 /**
  * Widens the flat `hasAuthority(ADMIN)` HTTP gate Valtimo puts on process-link,
@@ -91,10 +91,10 @@ class TrainingHttpSecurityConfigurer(
             http.authorizeHttpRequests { requests ->
                 var registry = requests
                 for ((method, path) in WIDENED_ENDPOINTS) {
-                    registry = registry.requestMatchers(antMatcher(method, path)).hasAnyAuthority(*TRAINEE_OR_ADMIN)
+                    registry = registry.requestMatchers(pathPattern(method, path)).hasAnyAuthority(*TRAINEE_OR_ADMIN)
                 }
                 for (path in WIDENED_PATHS) {
-                    registry = registry.requestMatchers(antMatcher(path)).hasAnyAuthority(*TRAINEE_OR_ADMIN)
+                    registry = registry.requestMatchers(pathPattern(path)).hasAnyAuthority(*TRAINEE_OR_ADMIN)
                 }
             }
             // First of the training filters: everything after it — the HTTP gate below and every

@@ -17,9 +17,9 @@
  */
 package app.epistola.valtimo.service.versioncheck;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
@@ -53,7 +53,7 @@ class LineLookupConformanceTest {
             conformance = MAPPER.readTree(in);
         }
         Map<String, EpistolaReleasesDocument.ProductReleases> products = new LinkedHashMap<>();
-        conformance.get("products").fields().forEachRemaining(product -> products.put(
+        conformance.get("products").properties().forEach(product -> products.put(
                 product.getKey(),
                 MAPPER.convertValue(product.getValue(), EpistolaReleasesDocument.ProductReleases.class)));
 

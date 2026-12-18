@@ -86,7 +86,7 @@ class EpistolaGenerationResourceStartPreviewAuthorizationTest {
         previewService = mock(app.epistola.valtimo.service.preview.PreviewService.class);
         var jsonataMappingService = mock(app.epistola.valtimo.mapping.JsonataMappingService.class);
         documentService = mock(com.ritense.document.service.DocumentService.class);
-        var objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var objectMapper = new tools.jackson.databind.ObjectMapper();
         authorizationService = mock(AuthorizationService.class);
         var operatonTaskService = mock(OperatonTaskService.class);
         repositoryService = mock(RepositoryService.class);
@@ -354,7 +354,7 @@ class EpistolaGenerationResourceStartPreviewAuthorizationTest {
 
     @Test
     void startPreviewRequest_acceptsTheDocumentedShape() throws Exception {
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var mapper = new tools.jackson.databind.ObjectMapper();
         String body = """
                 {"processDefinitionKey":"permit-confirmation",
                  "sourceActivityId":"generate-confirmation",

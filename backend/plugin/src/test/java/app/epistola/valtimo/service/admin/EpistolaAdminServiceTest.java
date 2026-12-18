@@ -44,8 +44,8 @@ import app.epistola.valtimo.web.rest.dto.PluginUsageEntry;
 import app.epistola.valtimo.web.rest.dto.ProcessLinkExport;
 import app.epistola.valtimo.web.rest.dto.ReconcileResult;
 import app.epistola.valtimo.web.rest.dto.VersionInfo;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.ritense.plugin.domain.PluginConfiguration;
 import com.ritense.plugin.domain.PluginConfigurationId;
 import com.ritense.plugin.domain.PluginProcessLink;
@@ -69,6 +69,9 @@ import org.operaton.bpm.engine.runtime.ExecutionQuery;
 import org.operaton.bpm.model.bpmn.BpmnModelInstance;
 import org.operaton.bpm.model.bpmn.instance.FlowElement;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
@@ -94,6 +97,16 @@ class EpistolaAdminServiceTest {
     private static final String API_KEY = "test-key";
     private static final String TENANT_ID = "test-tenant";
     private static final String CONFIG_TITLE = "Test Configuration";
+
+    /** The contract version the bundled client reports, which the admin page shows as the plugin's. */
+    private static String bundledContractVersion() {
+        try (var in = EpistolaAdminServiceTest.class.getClassLoader().getResourceAsStream("epistola-contract-version.txt")) {
+            assertThat(in).as("the client's epistola-contract-version.txt").isNotNull();
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
     private static final String OUTDATED_GENERATE_DOCUMENT_PROBLEM =
             "Generate-document action configuration v0 is outdated; "
                     + "open and save this action to upgrade to v1";
@@ -151,7 +164,7 @@ class EpistolaAdminServiceTest {
             // The contract version the plugin ships, read from epistola-contract-version.txt
             // inside the client jar. Pinned deliberately: bumping the contract dependency
             // should be a conscious update here, not a silent drift.
-            assertThat(status.contractVersion()).isEqualTo("2.0.0");
+            assertThat(status.contractVersion()).isEqualTo(bundledContractVersion());
             assertThat(status.serverContractVersion()).isNull();
             assertThat(status.contractCompatibilitySeverity())
                     .isEqualTo(ContractCompatibilitySeverity.UNKNOWN);
@@ -163,14 +176,14 @@ class EpistolaAdminServiceTest {
             when(epistolaService.getCatalogs(BASE_URL, API_KEY, TENANT_ID, null))
                     .thenReturn(List.of());
             when(epistolaService.getSystemInfo(BASE_URL, API_KEY))
-                    .thenReturn(new EpistolaService.SystemInfo("2.0.0", "2.0.0"));
+                    .thenReturn(new EpistolaService.SystemInfo("2.0.0", bundledContractVersion()));
 
             List<ConnectionStatus> results = adminService.checkConnections();
 
             ConnectionStatus status = results.get(0);
             assertThat(status.serverVersion()).isEqualTo("2.0.0");
-            assertThat(status.contractVersion()).isEqualTo("2.0.0");
-            assertThat(status.serverContractVersion()).isEqualTo("2.0.0");
+            assertThat(status.contractVersion()).isEqualTo(bundledContractVersion());
+            assertThat(status.serverContractVersion()).isEqualTo(bundledContractVersion());
             assertThat(status.contractCompatibilitySeverity()).isEqualTo(ContractCompatibilitySeverity.OK);
         }
 
@@ -282,7 +295,7 @@ class EpistolaAdminServiceTest {
             ConnectionStatus status = results.get(0);
             assertThat(status.reachable()).isFalse();
             assertThat(status.errorMessage()).isEqualTo("Connection refused");
-            assertThat(status.contractVersion()).isEqualTo("2.0.0");
+            assertThat(status.contractVersion()).isEqualTo(bundledContractVersion());
             assertThat(status.contractCompatibilitySeverity())
                     .isEqualTo(ContractCompatibilitySeverity.UNKNOWN);
         }

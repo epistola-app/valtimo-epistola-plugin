@@ -18,7 +18,7 @@
 package app.epistola.valtimo.richtext;
 
 import app.epistola.valtimo.domain.TemplateField.RichTextKind;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;

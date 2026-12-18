@@ -20,7 +20,7 @@ package app.epistola.valtimo.domain;
 import app.epistola.valtimo.composer.ComposedLetter;
 import app.epistola.valtimo.composer.ComposerException;
 import app.epistola.valtimo.composer.ComposerSchema;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

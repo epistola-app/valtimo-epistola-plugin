@@ -203,7 +203,7 @@ public class ProcessVariableDiscoveryService {
                     .map(PluginProcessLink::getActionProperties)
                     .filter(properties -> properties != null
                             && properties.hasNonNull(RESULT_PROCESS_VARIABLE_PROPERTY))
-                    .map(properties -> properties.get(RESULT_PROCESS_VARIABLE_PROPERTY).asText())
+                    .map(properties -> properties.get(RESULT_PROCESS_VARIABLE_PROPERTY).asText(""))
                     .map(String::trim)
                     .filter(name -> !name.isEmpty())
                     .forEach(name -> addKnownResultPaths(name, variables));

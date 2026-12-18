@@ -21,10 +21,10 @@ import app.epistola.valtimo.expression.ExpressionContext
 import app.epistola.valtimo.expression.ExpressionFunctionRegistry
 import app.epistola.valtimo.shaded.networknt.schema.SchemaRegistry
 import app.epistola.valtimo.shaded.networknt.schema.dialect.Dialects
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
+import tools.jackson.databind.ObjectMapper
 
 class GetCustomDataFunctionTest {
     private val function = GetCustomDataFunction()

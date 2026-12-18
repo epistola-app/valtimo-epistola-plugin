@@ -70,7 +70,7 @@ class EpistolaServiceImplRichTextTest {
         when(factory.createLongRunningGenerationApi(anyString(), anyString())).thenReturn(longRunningApi);
         when(generationApi.generateDocument(eq(TENANT), any())).thenReturn(new GenerationJobResponse(
                 UUID.randomUUID(), GenerationJobStatus.pending, GenerationJobType.single, 1,
-                OffsetDateTime.now()));
+                OffsetDateTime.now(), null, null));
         when(longRunningApi.previewDocument(eq(TENANT), any())).thenReturn(new ByteArrayResource(new byte[] {1}));
         service = new EpistolaServiceImpl(factory, 0, new RichTextValues(RichTextFixtures.converter("html")));
     }
