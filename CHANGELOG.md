@@ -45,7 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   browser: patch releases only.
 - **Pre-releases of the backend are no longer on Maven Central.** An alpha, beta or release
   candidate's backend is published to GitHub Packages instead, which needs a GitHub token to read
-  (the README shows the repository to add). Maven Central limits how many releases an organization
+  (the README shows the repositories to add: the plugin's, and the contract's for a client that is
+  not on Maven Central yet). Maven Central limits how many releases an organization
   publishes a month, and pre-releases should not use that up. Releases are on Maven Central as
   before, and the frontend's pre-releases stay on npm.
 

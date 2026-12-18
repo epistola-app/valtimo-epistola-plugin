@@ -466,7 +466,7 @@ jobs:
           VERSION="${{ needs.version.outputs.version }}"
           RELEASE_TAG="v${VERSION}"
           if [ "${{ needs.version.outputs.prerelease }}" = true ]; then
-            MAVEN_WHERE='A pre-release is on GitHub Packages, not Maven Central: add `https://maven.pkg.github.com/epistola-app/valtimo-epistola-plugin` as a repository, with a GitHub token that has `read:packages` (see the README).'
+            MAVEN_WHERE='A pre-release is on GitHub Packages, not Maven Central: add `https://maven.pkg.github.com/epistola-app/valtimo-epistola-plugin` and `https://maven.pkg.github.com/epistola-app/epistola-contract` as repositories, with a GitHub token that has `read:packages` (see the README).'
           else
             MAVEN_WHERE="On Maven Central."
           fi
