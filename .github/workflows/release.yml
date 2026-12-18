@@ -1,7 +1,9 @@
 name: Release
 
 # Publishes a release of the plugin: the backend to Maven Central, the frontend to npm, and the
-# test-app's demo images. It does not test: a release is only made from a commit whose CI run
+# test-app's demo images. A pre-release's backend goes to GitHub Packages instead: Maven Central
+# counts every release against the organization's monthly limit and refuses releases once the
+# organization has been over it for a month, which pre-releases should not use up. It does not test: a release is only made from a commit whose CI run
 # passed (the ci-gate job), which already ran every check this workflow used to repeat. Before
 # anything is published it refuses a version that npm or Maven Central has ever seen, because
 # neither lets a published version be replaced (npm not even after an unpublish), and a clash
@@ -154,7 +156,7 @@ jobs:
           exit 1
 
   publish-backend:
-    name: Publish Backend to Maven Central
+    name: Publish Backend
     needs: [version, ci-gate]
     runs-on: ubuntu-latest
     steps:
@@ -177,7 +179,7 @@ jobs:
 
       - name: Already on Maven Central?
         id: existing
-        if: ${{ inputs.resume }}
+        if: ${{ inputs.resume && needs.version.outputs.prerelease != 'true' }}
         run: |
           VERSION="${{ needs.version.outputs.version }}"
           code=$(curl -sS -o /dev/null -w '%{http_code}' \
@@ -185,11 +187,20 @@ jobs:
           echo "published=$([ "$code" = 200 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - name: Publish to Maven Central
-        if: steps.existing.outputs.published != 'true'
+        if: steps.existing.outputs.published != 'true' && needs.version.outputs.prerelease != 'true'
         run: ./gradlew :backend:plugin:publishAndReleaseToMavenCentral -Pversion=${{ needs.version.outputs.version }}
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.OSSRH_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.OSSRH_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.GPG_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
+
+      - name: Publish a pre-release to GitHub Packages
+        if: needs.version.outputs.prerelease == 'true'
+        run: ./gradlew :backend:plugin:publishAllPublicationsToGitHubPackagesRepository -Pversion=${{ needs.version.outputs.version }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.GPG_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
@@ -454,6 +465,11 @@ jobs:
         run: |
           VERSION="${{ needs.version.outputs.version }}"
           RELEASE_TAG="v${VERSION}"
+          if [ "${{ needs.version.outputs.prerelease }}" = true ]; then
+            MAVEN_WHERE='A pre-release is on GitHub Packages, not Maven Central: add `https://maven.pkg.github.com/epistola-app/valtimo-epistola-plugin` and `https://maven.pkg.github.com/epistola-app/epistola-contract` as repositories, with a GitHub token that has `read:packages` (see the README).'
+          else
+            MAVEN_WHERE="On Maven Central."
+          fi
           gh release view "${RELEASE_TAG}" \
             --repo "${{ github.repository }}" \
             --json body \
@@ -468,6 +484,8 @@ jobs:
           ## v${VERSION}
 
           ### Maven (backend plugin)
+          ${MAVEN_WHERE}
+
           \`\`\`xml
           <dependency>
               <groupId>app.epistola.valtimo</groupId>
@@ -494,7 +512,7 @@ jobs:
 
           ### Software Bill of Materials (CycloneDX)
           The release assets include CycloneDX SBOMs for both the backend and
-          frontend plugin. The backend SBOM is also published to Maven Central
+          frontend plugin. The backend SBOM is also published with the backend
           as the \`cyclonedx\` classifier; the frontend SBOM is bundled inside
           the published npm tarball at \`sbom.json\`.
           <!-- epistola-install-instructions:end -->

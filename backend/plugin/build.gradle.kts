@@ -306,6 +306,21 @@ afterEvaluate {
     }
 }
 
+// A pre-release goes here, not to Maven Central: Central counts every release against the
+// organization's monthly limit (see the release workflow).
+publishing {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/epistola-app/valtimo-epistola-plugin")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR") ?: ""
+                password = System.getenv("GITHUB_TOKEN") ?: ""
+            }
+        }
+    }
+}
+
 mavenPublishing {
     publishToMavenCentral(automaticRelease = true)
     signAllPublications()
