@@ -148,6 +148,16 @@ tasks.test {
     // hit it). Explicit floor, not a guess: CI runners give ~7GB total, shared with the Postgres +
     // Keycloak Testcontainers this suite also boots.
     maxHeapSize = "2560m"
+    // EpistolaContractE2ETest runs the real client against the contract's mock server, at the
+    // contract the client is built from; -Pepistola.mockServerVersion names another released one,
+    // as for the plugin's own mock-server test.
+    systemProperty(
+        "epistola.mock-server.version",
+        providers.gradleProperty("epistola.mockServerVersion").getOrElse(
+            libs.versions.epistola.client
+                .get(),
+        ),
+    )
 }
 
 apply(plugin = "docker-compose")
