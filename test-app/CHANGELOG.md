@@ -39,6 +39,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **`EpistolaContractE2ETest` runs the real Epistola client inside the full app**, on every pull
+  request. Other backend E2E tests mock `EpistolaService`, so until now the real client ran only
+  in the plugin module and in the nightly browser suites. The new test points the demo
+  configuration at the contract's mock server, at the contract version the client is built from
+  (`-Pepistola.mockServerVersion` names another), and checks what Valtimo 13.58 broke or could
+  break:
+  - the configurators' reads
+  - a refusal's problem details arriving as plain Java collections, not Operaton 2's Scala ones
+  - the health check's ping, which is a request with a body
+  - the admin page's usage overview, versions, changelog, pending jobs, validations and export
+  - a bundled catalog's redeploy
+  - a plugin configuration and three process links saved through Valtimo's own REST API, which
+    keeps the API key out of both the response and the stored properties, and then generates,
+    checks and downloads a letter in a process.
 - **The GZAC course's training case type**, `training-omgevingsvergunning` ("Omgevingsvergunning
   (training)"), and the training facility clones it for every trainee instead of `form-flow-demo`.
   The website's GZAC lessons and the trainer's demos were written for a case type with the decision
