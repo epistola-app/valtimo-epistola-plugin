@@ -29,26 +29,24 @@ dependencies {
 
 Releases are published to [Maven Central](https://central.sonatype.com/artifact/app.epistola.valtimo/epistola-plugin). Use the current Maven Central version shown in the badge above; the [Maven metadata](https://repo1.maven.org/maven2/app/epistola/valtimo/epistola-plugin/maven-metadata.xml) is authoritative if the search index lags behind.
 
-A pre-release (alpha, beta, release candidate) is not on Maven Central: its backend is on GitHub Packages, which needs a GitHub token with `read:packages`, also for public packages. It can depend on an Epistola contract client that is not on Maven Central yet, so add Epistola's own registry too. That registry, `packages.epistola.app`, has every contract release and pre-release from the moment it is released, needs no token, and is also where to look when Maven Central has not caught up with a release:
+A pre-release (alpha, beta, release candidate) is not on Maven Central. Its backend is on Epistola's own registry, `packages.epistola.app`, which needs no token, together with the Epistola contract client it depends on, which may not be on Maven Central yet either:
 
 ```kotlin
 repositories {
     mavenCentral()
     maven {
-        url = uri("https://maven.pkg.github.com/epistola-app/valtimo-epistola-plugin")
-        credentials {
-            username = providers.gradleProperty("gpr.user").get()
-            password = providers.gradleProperty("gpr.key").get()
-        }
-    }
-    maven {
         url = uri("https://packages.epistola.app/maven")
-        content { includeGroup("app.epistola.contract") }
+        content {
+            includeGroup("app.epistola.valtimo")
+            includeGroup("app.epistola.contract")
+        }
     }
 }
 ```
 
-Everything on `packages.epistola.app` is signed with Epistola's key, `9ADB 8729 8F6C A9AD E75F C335 2B9D 7373 4210 2D96`, which also signs the contract on Maven Central. This repository's build accepts a contract artifact only with that signature (`gradle/verification-metadata.xml`); see [CONTRIBUTING.md](CONTRIBUTING.md#signatures-of-epistola-contract) to do the same.
+The registry has every release and pre-release from the moment it is released, so it is also where to look when Maven Central has not caught up with a release. It has the plugin from the first release after 1.1.0-rc.1 on: 1.1.0-rc.1 itself is on GitHub Packages only (`https://maven.pkg.github.com/epistola-app/valtimo-epistola-plugin`, which needs a GitHub token with `read:packages`, also for public packages).
+
+Everything on `packages.epistola.app` is signed with Epistola's key, `9ADB 8729 8F6C A9AD E75F C335 2B9D 7373 4210 2D96`, which also signs the plugin and the contract on Maven Central. This repository's build accepts a contract artifact only with that signature (`gradle/verification-metadata.xml`); see [CONTRIBUTING.md](CONTRIBUTING.md#signatures-of-epistola-contract) to do the same.
 
 Its frontend is on npm as usual, under the pre-release's dist-tag (`npm install @epistola.app/valtimo-plugin@beta`).
 

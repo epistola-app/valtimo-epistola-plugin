@@ -21,8 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   contract's GitHub Packages, which needs a GitHub token even to read. Epistola's own registry,
   `https://packages.epistola.app/maven`, is public, has every contract release and pre-release as
   soon as it is released, and serves only what is signed with the key that signs the contract on
-  Maven Central. The plugin's own pre-release backend is still on GitHub Packages, with a token.
-  The README shows both repositories.
+  Maven Central. From this release on, a pre-release's own backend is there too, so installing
+  one needs no token at all; the README shows the repository.
 
 ## [1.1.0-rc.1] - 2026-12-18
 
