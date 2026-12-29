@@ -16,12 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **A pre-release's Epistola contract comes from `packages.epistola.app`, which needs no token.** A
-  pre-release can depend on a contract client that is not on Maven Central yet. That client was on
-  the contract's GitHub Packages, which needs a GitHub token even to read; it is now on Epistola's
-  own registry, `https://packages.epistola.app/maven`, which is public and signs everything with
-  the key that signs the contract on Maven Central. The plugin's own pre-release backend is still
-  on GitHub Packages, with a token. The README shows both repositories.
+- **The Epistola contract comes from `packages.epistola.app`, which needs no token.** A pre-release
+  can depend on a contract client that is not on Maven Central yet. That client was on the
+  contract's GitHub Packages, which needs a GitHub token even to read. Epistola's own registry,
+  `https://packages.epistola.app/maven`, is public, has every contract release and pre-release as
+  soon as it is released, and serves only what is signed with the key that signs the contract on
+  Maven Central. The plugin's own pre-release backend is still on GitHub Packages, with a token.
+  The README shows both repositories.
 
 ## [1.1.0-rc.1] - 2026-12-18
 

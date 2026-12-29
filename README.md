@@ -29,7 +29,7 @@ dependencies {
 
 Releases are published to [Maven Central](https://central.sonatype.com/artifact/app.epistola.valtimo/epistola-plugin). Use the current Maven Central version shown in the badge above; the [Maven metadata](https://repo1.maven.org/maven2/app/epistola/valtimo/epistola-plugin/maven-metadata.xml) is authoritative if the search index lags behind.
 
-A pre-release (alpha, beta, release candidate) is not on Maven Central: its backend is on GitHub Packages, which needs a GitHub token with `read:packages`, also for public packages. It can depend on an Epistola contract client that is not on Maven Central yet, so add Epistola's own registry too, which needs no token:
+A pre-release (alpha, beta, release candidate) is not on Maven Central: its backend is on GitHub Packages, which needs a GitHub token with `read:packages`, also for public packages. It can depend on an Epistola contract client that is not on Maven Central yet, so add Epistola's own registry too. That registry, `packages.epistola.app`, has every contract release and pre-release from the moment it is released, needs no token, and is also where to look when Maven Central has not caught up with a release:
 
 ```kotlin
 repositories {
