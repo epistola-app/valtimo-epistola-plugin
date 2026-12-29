@@ -14,6 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   takes them from there.
 - The `valtimo-demo` Helm chart is signed with cosign.
 
+### Changed
+
+- **A pre-release's Epistola contract comes from `packages.epistola.app`, which needs no token.** A
+  pre-release can depend on a contract client that is not on Maven Central yet. That client was on
+  the contract's GitHub Packages, which needs a GitHub token even to read; it is now on Epistola's
+  own registry, `https://packages.epistola.app/maven`, which is public and signs everything with
+  the key that signs the contract on Maven Central. The plugin's own pre-release backend is still
+  on GitHub Packages, with a token. The README shows both repositories.
+
 ## [1.1.0-rc.1] - 2026-12-18
 
 ### Changed

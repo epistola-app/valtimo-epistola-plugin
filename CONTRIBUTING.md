@@ -150,6 +150,26 @@ The Karma test application uses `CHROME_BIN` when it is provided. Otherwise it
 checks common Brave stable, beta, and nightly installation paths on macOS, Linux,
 and Windows. Set `BRAVE_BIN` when Brave is installed elsewhere.
 
+### Signatures of epistola-contract
+
+The build accepts an `app.epistola.contract` artifact only when it carries a valid signature from
+Epistola's signing key, `9ADB 8729 8F6C A9AD E75F C335 2B9D 7373 4210 2D96`. This holds for every
+repository it can come from, Maven Central and `packages.epistola.app` alike, so a registry that was
+broken into cannot feed the build another contract. The rule is the Suite's, word for word.
+
+- The rule is in `gradle/verification-metadata.xml`, the public key in
+  `gradle/verification-keyring.keys`. Gradle asks no key server.
+- A version bump needs no change here. **"Dependency verification failed" on a contract artifact
+  means it is not what Epistola signed**: find out why, and do not add a checksum or another key to
+  get past it.
+- A contract you built yourself is not signed. Publish it to `~/.m2` as `<version>-local.<suffix>`,
+  the only versions accepted without a signature, and never merge such a version.
+- Nothing else is checked: Valtimo's dependencies and the plugin's other libraries are trusted as
+  before.
+
+When the key is extended (it expires 2027-12-27), replace `gradle/verification-keyring.keys` with
+the new public key; its fingerprint stays the same.
+
 ## Pull Request Process
 
 1. **Create your PR** with a clear description

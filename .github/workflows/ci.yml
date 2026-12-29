@@ -31,8 +31,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
 
       - name: Build plugin
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :backend:plugin:build
 
       # Maven Central needs a javadoc jar, so a Javadoc error stops a release at the very last step
@@ -41,8 +39,6 @@ jobs:
         run: ./gradlew :backend:plugin:javadoc
 
       - name: Build test-app (compile only)
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :test-app:backend:build -x test
 
       - name: Upload test results
@@ -68,8 +64,6 @@ jobs:
       # service is needed. The Playwright UI E2E suites need a full running stack and run
       # nightly instead — see e2e-ui.yml.
       - name: Run test-app backend E2E
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :test-app:backend:test
 
       - name: Upload E2E test results
