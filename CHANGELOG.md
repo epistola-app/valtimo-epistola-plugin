@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Every package of a release is attached to its GitHub release, signed** (`<file>.asc`): the backend's
+  Maven files and the npm package, pre-releases included. Our own registry, `packages.epistola.app`,
+  takes them from there.
+- The `valtimo-demo` Helm chart is signed with cosign.
+
 ## [1.1.0-rc.1] - 2026-12-18
 
 ### Changed
