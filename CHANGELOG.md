@@ -14,6 +14,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   takes them from there.
 - The `valtimo-demo` Helm chart is signed with cosign.
 
+### Changed
+
+- **Tested against Valtimo 13.59.0** (was 13.58.0), backend and frontend. 13.59 is a bug and
+  security fix release that changes nothing the plugin uses, so the plugin still runs on 13.58.0 and
+  later: the frontend's peer range stays `>=13.58.0 <14`.
+- **The Epistola client is `client-spring4-restclient` 2.1.3** (was 2.1.2). Nothing changes for the
+  Java and Kotlin clients; 2.1.3 fixes a vulnerable dependency of the contract's .NET client, and is
+  the first 2.1 release on `packages.epistola.app` (below).
+- **The Epistola contract comes from `packages.epistola.app`, which needs no token.** A pre-release
+  can depend on a contract client that is not on Maven Central yet. That client was on the
+  contract's GitHub Packages, which needs a GitHub token even to read. Epistola's own registry,
+  `https://packages.epistola.app/maven`, is public, has every contract release and pre-release as
+  soon as it is released, and serves only what is signed with the key that signs the contract on
+  Maven Central. From this release on, a pre-release's own backend is there too, so installing
+  one needs no token at all; the README shows the repository.
+
 ## [1.1.0-rc.1] - 2026-12-18
 
 ### Changed

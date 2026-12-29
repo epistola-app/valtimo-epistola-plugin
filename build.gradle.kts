@@ -35,12 +35,14 @@ subprojects {
                 snapshotsOnly()
             }
         }
+        // Epistola's own registry, read without a token: a contract release is there before Maven
+        // Central has it, and a pre-release only there. Whichever repository a contract artifact
+        // comes from, gradle/verification-metadata.xml accepts it only with Epistola's signature.
         maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/epistola-app/epistola-contract")
-            credentials {
-                username = System.getenv("GITHUB_ACTOR") ?: providers.gradleProperty("gpr.user").getOrElse("")
-                password = System.getenv("GITHUB_TOKEN") ?: providers.gradleProperty("gpr.key").getOrElse("")
+            name = "EpistolaPackages"
+            url = uri("https://packages.epistola.app/maven")
+            content {
+                includeGroup("app.epistola.contract")
             }
         }
         mavenLocal()

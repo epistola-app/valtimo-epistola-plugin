@@ -41,8 +41,6 @@ jobs:
 
       - name: Build backend (java-kotlin only)
         if: matrix.language == 'java-kotlin'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # --no-build-cache forces compilation to actually run so CodeQL can
         # trace javac/kotlinc and populate the extraction database. Without
         # this, a warm Gradle build cache makes the build a no-op and the
