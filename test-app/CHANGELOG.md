@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Runs on Valtimo 13.59.0** (was 13.58.0), backend and frontend: a bug and security fix release
+  with the same Spring Boot, Angular, Carbon and Form.io versions, so nothing else in the demo
+  moves. The backend reads the Epistola contract, 2.1.3, from `packages.epistola.app`, so building
+  the demo image needs no GitHub token any more.
 - **Runs on Valtimo 13.58.0**: Spring Boot 4.1, Spring Security 7, Jackson 3 and Operaton 2. The
   backend's Boot 3.5 security floors are gone (13.58 resolves each at or above them, except
   commons-lang3, still floored at 3.22.0), and the build now sets Valtimo's own Liquibase 4.33.0,
