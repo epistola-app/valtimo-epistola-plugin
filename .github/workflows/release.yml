@@ -19,7 +19,7 @@ on:
         required: true
         type: string
       resume:
-        description: "Finish a release that was partly published: allow a version a registry already has, and skip publishing there."
+        description: "Finish a release that was partly published (run it on the release's tag, which the images' signatures name): allow a version a registry already has, and skip publishing there."
         required: false
         type: boolean
         default: false
@@ -192,7 +192,7 @@ jobs:
 
       - name: Publish to Maven Central
         if: steps.existing.outputs.published != 'true' && needs.version.outputs.prerelease != 'true'
-        run: ./gradlew :backend:plugin:publishAndReleaseToMavenCentral -Pversion=${{ needs.version.outputs.version }}
+        run: ./gradlew :backend:plugin:publishAndReleaseToMavenCentral :backend:plugin:publishToMavenLocal -Pversion=${{ needs.version.outputs.version }}
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.OSSRH_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.OSSRH_PASSWORD }}
@@ -202,11 +202,37 @@ jobs:
 
       - name: Publish a pre-release to GitHub Packages
         if: needs.version.outputs.prerelease == 'true'
-        run: ./gradlew :backend:plugin:publishAllPublicationsToGitHubPackagesRepository -Pversion=${{ needs.version.outputs.version }}
+        run: ./gradlew :backend:plugin:publishAllPublicationsToGitHubPackagesRepository :backend:plugin:publishToMavenLocal -Pversion=${{ needs.version.outputs.version }}
         env:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.GPG_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
+
+      # The very files published above, with their signatures: the same Gradle run also put them in
+      # the local Maven repository. A resumed release takes them from where they are published.
+      - name: Collect the published files for the GitHub release
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          PUBLISHED: ${{ steps.existing.outputs.published }}
+        run: |
+          mkdir packages
+          for file in .pom .module .jar -sources.jar -javadoc.jar; do
+            for name in "epistola-plugin-${VERSION}${file}" "epistola-plugin-${VERSION}${file}.asc"; do
+              if [ "$PUBLISHED" = true ]; then
+                curl --fail --silent --show-error --location --retry 5 --output "packages/${name}" \
+                  "https://repo1.maven.org/maven2/app/epistola/valtimo/epistola-plugin/${VERSION}/${name}"
+              else
+                cp "$HOME/.m2/repository/app/epistola/valtimo/epistola-plugin/${VERSION}/${name}" packages/
+              fi
+            done
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: packages-backend
+          path: packages
+          retention-days: 7
+          if-no-files-found: error
 
   publish-frontend:
     name: Publish Frontend to npm
@@ -249,12 +275,27 @@ jobs:
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Packed once, so that npm and the GitHub release get the same file.
       - name: Set version and publish
         if: steps.existing.outputs.published != 'true'
-        working-directory: frontend/plugin/dist
         run: |
-          npm version "${{ needs.version.outputs.version }}" --no-git-tag-version --allow-same-version
-          npm publish --provenance --access public --tag "${{ needs.version.outputs.npm_tag }}"
+          mkdir packages
+          (cd frontend/plugin/dist && npm version "${{ needs.version.outputs.version }}" --no-git-tag-version --allow-same-version)
+          npm pack ./frontend/plugin/dist --pack-destination packages
+          npm publish ./packages/*.tgz --provenance --access public --tag "${{ needs.version.outputs.npm_tag }}"
+
+      - name: Take the published package of a resumed release
+        if: steps.existing.outputs.published == 'true'
+        run: |
+          mkdir packages
+          npm pack "@epistola.app/valtimo-plugin@${{ needs.version.outputs.version }}" --pack-destination packages
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: packages-frontend
+          path: packages
+          retention-days: 7
+          if-no-files-found: error
 
   # The images build from source, not from the published packages, so they start as soon as CI
   # is confirmed instead of after publishing.
@@ -314,12 +355,14 @@ jobs:
           context: test-app/backend
           push: true
           platforms: linux/amd64,linux/arm64
+          # packages.epistola.app tells the images of one release apart by it.
+          labels: org.opencontainers.image.title=valtimo-demo-backend
           tags: |
             ${{ env.IMAGE }}:${{ needs.version.outputs.version }}
             ${{ needs.version.outputs.prerelease != 'true' && format('{0}:{1}', env.IMAGE, needs.version.outputs.major_minor) || '' }}
             ${{ env.IMAGE }}:sha-${{ github.sha }}
 
-      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
         if: steps.existing.outputs.published != 'true'
 
       - name: Sign image
@@ -390,17 +433,60 @@ jobs:
           context: test-app/frontend
           push: true
           platforms: linux/amd64,linux/arm64
+          # packages.epistola.app tells the images of one release apart by it.
+          labels: org.opencontainers.image.title=valtimo-demo-frontend
           tags: |
             ${{ env.IMAGE }}:${{ needs.version.outputs.version }}
             ${{ needs.version.outputs.prerelease != 'true' && format('{0}:{1}', env.IMAGE, needs.version.outputs.major_minor) || '' }}
             ${{ env.IMAGE }}:sha-${{ github.sha }}
 
-      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
         if: steps.existing.outputs.published != 'true'
 
       - name: Sign image
         if: steps.existing.outputs.published != 'true'
         run: cosign sign --yes "${{ env.IMAGE }}@${{ steps.build.outputs.digest }}"
+
+  # Our own registry, packages.epistola.app, takes the packages from the GitHub release. It publishes
+  # only what has a signature next to it (<file>.asc) made with the key that signs the Maven files.
+  attach-packages:
+    name: Attach the signed packages to the GitHub release
+    needs: [version, publish-backend, publish-frontend]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release' || inputs.resume
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: v${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: packages-*
+          path: packages
+          merge-multiple: true
+
+      - name: Sign the npm package
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          gpg --batch --quiet --import <<< "$GPG_PRIVATE_KEY"
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --armor --detach-sign packages/*.tgz 3<<< "$GPG_PASSPHRASE"
+
+      - name: Verify the signatures and attach what is missing
+        run: |
+          ATTACHED=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          for signature in packages/*.asc; do
+            file="${signature%.asc}"
+            gpg --batch --verify "$signature" "$file"
+            # What was attached stays as it is: packages.epistola.app may have it already.
+            if grep -Fxq "${file##*/}" <<< "$ATTACHED" && grep -Fxq "${signature##*/}" <<< "$ATTACHED"; then
+              echo "${file##*/} is already attached"
+            else
+              gh release upload "$RELEASE_TAG" "$file" "$signature" --clobber --repo "$GITHUB_REPOSITORY"
+            fi
+          done
 
   scan-backend-image:
     name: Scan backend image
