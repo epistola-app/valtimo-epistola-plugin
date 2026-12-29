@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Tomcat's metrics are excluded again.** Since Valtimo 13.58 (Spring Boot 4) the exclude named the class's
+  old package, which Spring Boot ignores silently; it now names `org.springframework.boot.tomcat.autoconfigure.metrics`.
+  The RabbitMQ exclude is gone: Boot 4 has no RabbitMQ auto-configuration on the test app's classpath.
 - **Runs on Valtimo 13.59.0** (was 13.58.0), backend and frontend: a bug and security fix release
   with the same Spring Boot, Angular, Carbon and Form.io versions, so nothing else in the demo
   moves. The backend reads the Epistola contract, 2.1.3, from `packages.epistola.app`, so building
