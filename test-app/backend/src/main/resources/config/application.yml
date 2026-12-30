@@ -87,9 +87,11 @@ spring:
   jersey:
     application-path: /api/operaton-rest
   autoconfigure:
+    # Spring Boot ignores a name it doesn't know without a word, so these must be Boot 4's names
+    # (Valtimo >= 13.58): Tomcat's metrics moved to org.springframework.boot.tomcat, and there is no
+    # RabbitMQ auto-configuration on this classpath to exclude.
     exclude:
-      - org.springframework.boot.actuate.autoconfigure.metrics.web.tomcat.TomcatMetricsAutoConfiguration
-      - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+      - org.springframework.boot.tomcat.autoconfigure.metrics.TomcatMetricsAutoConfiguration
   rabbitmq:
     ssl.enabled: true
     host: ${SPRING_RABBITMQ_HOST}
