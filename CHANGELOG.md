@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+### Summary
+
+- **For Valtimo 13.58.0 and later.** Valtimo 13.58 moved to Spring Boot 4, Spring Framework 7,
+  Jackson 3 and Operaton 2, and this release is built on them: it does not load on Valtimo 13.57 or
+  earlier, and 1.0.x does not load on 13.58 or later. Tested against Valtimo 13.59.0.
+- **Nothing else changes for an installation.** Plugin actions, properties, process links,
+  endpoints, Form.io components and what the plugin stores on cases and process variables are as in
+  1.0, so a 1.0 configuration keeps working once the host is on 13.58.
+- **Uses the contract's Spring 7 client**, `client-spring4-restclient` 2.1.3, and works with every
+  Epistola Suite 2.x, as 1.0 does.
+- **The same plugin as `1.1.0-rc.2`.** Nothing changed in it since; the `1.1.0-rc.1` and
+  `1.1.0-rc.2` entries below have the details.
+
+### Upgrading
+
+- **Upgrade Valtimo to 13.58.0 or later first, then the plugin**, backend and frontend together. On
+  Valtimo 13.57 or earlier, stay on 1.0.6. The frontend package declares `@valtimo/* >=13.58.0 <14`,
+  so npm says so. The backend has no such check: Gradle and Maven install it on any Valtimo, so
+  nothing warns you before it fails.
+- **1.0.x is supported until 2027-01-29**, 30 days after this release ([SUPPORT.md](SUPPORT.md)):
+  technical support, and no further 1.0.x releases. Plan the move to Valtimo 13.58 within that time.
+- If your application uses Spring's dependency-management Gradle plugin, set the versions Valtimo's
+  13.58 upgrade guide lists (Liquibase 4.33.0, Hibernate, Tomcat).
+- **The backend is on Maven Central again**, like every release; the repository the release
+  candidates needed (`packages.epistola.app`) can stay or go. The frontend is on npm under `latest`.
+
 ## [1.1.0-rc.2] - 2026-12-29
 
 ### Added
